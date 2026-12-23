@@ -4,7 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KHATAM IMS — Inventory Management System (Preview)</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffe7a3'/><stop offset='.55' stop-color='%23e2b55c'/><stop offset='1' stop-color='%23a8741f'/></linearGradient></defs><rect x='2' y='2' width='60' height='60' rx='14' fill='%23111' stroke='url(%23g)' stroke-width='3'/><text x='32' y='41' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='22' font-style='italic' fill='url(%23g)'>IMS</text></svg>">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0f0d0a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KHATAM IMS">
 <script>/* KHATAM IMS theme — dipakai sebelum halaman dipaparkan (tiada kelip) */
 (function(){var p='dark';try{p=localStorage.getItem('kims_theme')||'dark'}catch(e){}var m=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
 var t=p==='system'?(m&&m.matches?'light':'dark'):(p==='light'?'light':'dark');document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-theme-pref',p)})();</script>
@@ -14892,8 +14899,11 @@ async function syncUploadLocal(){const g=$id('syncUpGo');if(g){g.disabled=true;g
 (function(){const li=window.KHATAM_AUTH.login,lo=window.KHATAM_AUTH.logout;
   window.KHATAM_AUTH.login=async function(){const r=await li.apply(this,arguments);kdbg('login OK '+(SB.user&&SB.user.email)+' · saved key: '+((await sbHasSession())?'yes':'NO')+' · reloading');if(SB.prof&&!SYNC.on){try{sessionStorage.setItem('kv2_preview_login','1')}catch(e){}setTimeout(()=>location.reload(),150)}return r};
   window.KHATAM_AUTH.logout=function(){const was=SYNC.on;const r=lo.apply(this,arguments);if(was){SYNC.on=false;setTimeout(()=>location.reload(),300)}return r}})();
+
+/* Install sebagai app (tablet / telefon / komputer) — hanya bila dibuka dari laman web (https), bukan fail tempatan */
+(function(){if(!/^https?:/.test(location.protocol)||!('serviceWorker' in navigator))return;window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+  let ev=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;const h=document.querySelector('.kv2-header-right');if(!h||document.getElementById('kimsInstall'))return;const b=document.createElement('button');b.type='button';b.id='kimsInstall';b.className='kims-db on';b.innerHTML='<i></i>Install app';b.title='Install KHATAM IMS on this device';b.onclick=async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch(_){}ev=null;b.remove()};h.insertBefore(b,h.firstChild)});
+  window.addEventListener('appinstalled',()=>{const b=document.getElementById('kimsInstall');if(b)b.remove();try{kv2Toast('KHATAM IMS installed.')}catch(e){}})})();
 </script>
 </body>
 </html>
-
-<!-- KHATAM IMS · GitHub Pages build 2026-12-23 -->
