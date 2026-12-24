@@ -7326,6 +7326,74 @@ html[data-theme="light"] .kims-ver{color:#7a705c}
 #kimsDiag .kd-b{border:0!important;justify-content:flex-end!important;padding-top:6px}
 #kimsDiag button{border:0;border-radius:9px;padding:6px 14px;font-weight:800;background:linear-gradient(180deg,#f5d27a,#d6a84b);color:#171512;cursor:pointer}
 #kimsDiag button.gh{background:none;border:1px solid rgba(214,168,75,.5);color:#f5d27a}
+
+/* ===== Release Calendar (Overview) ===== */
+#mkPage.rc2{display:flex;flex-direction:column;gap:10px}
+.rc2-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
+.rc2-tt{display:flex;align-items:center;gap:12px}.rc2-ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,#f5d27a,#c8932f);color:#171512}.rc2-ic svg{width:26px;height:26px}
+.rc2-tt h2{margin:0;font-size:24px;font-weight:800;color:#f5d27a;line-height:1.1}.rc2-tt p{margin:2px 0 0;font-size:13.5px;color:#d8ceb6}
+.rc2-hr{display:flex;align-items:center;gap:10px}.rc2-hr .avs-upd,.rc2-hr .avs-b{height:38px}
+.rc2-cal{display:flex;flex-direction:column;border:1.5px solid rgba(214,168,75,.55);border-radius:16px;background:#121110;overflow:hidden;min-height:380px}
+.rc2-bar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid rgba(214,168,75,.25);flex-wrap:wrap}
+.rc2-nv{width:36px;height:34px;border-radius:9px;border:1px solid rgba(214,168,75,.55);background:rgba(255,255,255,.03);color:#f5d27a;font-size:22px;line-height:1;cursor:pointer}
+.rc2-m{display:flex;align-items:center;gap:10px}.rc2-m svg{width:24px;height:24px;color:#d6a84b}.rc2-m b{font-size:22px;color:#f5d27a;min-width:190px;text-align:center}
+.rc2-td{height:30px;padding:0 12px;border-radius:8px;border:1px solid rgba(214,168,75,.45);background:none;color:#f5d27a;font-weight:700;cursor:pointer}
+.rc2-ld{display:inline-flex;align-items:center;gap:8px;color:#bfb49a;font-size:13px}
+.rc2-lg{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}.rc2-lg span{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:#efe6d0}
+.rc2-lg i,.rc2-dot,.rc2-e i{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.rc2-lg i.g,.rc2-dot.g,.rc2-e.g i{background:#22c55e}.rc2-lg i.y,.rc2-dot.y,.rc2-e.y i{background:#fbbf24}.rc2-lg i.b,.rc2-dot.b,.rc2-e.b i{background:#3b82f6}.rc2-lg i.r,.rc2-dot.r,.rc2-e.r i{background:#ef4444}
+.rc2-wd{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid rgba(214,168,75,.25)}
+.rc2-wd span{text-align:center;padding:8px 0;font-size:16px;font-weight:800;color:#f1e6c8;border-right:1px solid rgba(255,255,255,.07)}.rc2-wd span:last-child{border-right:0}
+.rc2-g{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(var(--rows,5),minmax(0,1fr));min-height:0}
+.rc2-c{position:relative;border-right:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);padding:8px 8px 6px;display:flex;flex-direction:column;gap:5px;min-width:0;overflow:hidden}
+.rc2-c:nth-child(7n){border-right:0}.rc2-c>b{font-size:19px;font-weight:800;color:#f1e6c8;line-height:1}
+.rc2-c.o>b{color:#5f584b}.rc2-c.h{cursor:pointer}.rc2-c.h:hover{background:rgba(214,168,75,.05)}
+.rc2-c.t{background:linear-gradient(180deg,rgba(214,168,75,.55),rgba(214,168,75,.22));box-shadow:inset 0 0 0 2px #f5d27a}.rc2-c.t>b{color:#fff}
+.rc2-e{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;padding:6px 9px;border-radius:9px;border:1px solid;cursor:pointer;min-width:0}
+.rc2-e i{margin-top:3px}.rc2-e span{display:flex;flex-direction:column;min-width:0}
+.rc2-e em{font-style:normal;font-weight:800;font-size:13.5px;color:#fff;line-height:1.2;overflow-wrap:anywhere}
+.rc2-e small{font-size:12.5px;font-weight:600;color:#e6dcc4}
+.rc2-e.g{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.4)}.rc2-e.y{background:rgba(251,191,36,.18);border-color:rgba(251,191,36,.45)}
+.rc2-e.b{background:rgba(59,130,246,.18);border-color:rgba(59,130,246,.45)}.rc2-e.r{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.45)}
+.rc2-c.t .rc2-e{background:rgba(18,17,16,.82)}
+.rc2-more{align-self:flex-start;border:0;background:none;color:#f5d27a;font-weight:800;font-size:12.5px;padding:0 4px;cursor:pointer}
+.rc2-dw{display:flex;flex-direction:column;gap:12px}
+.rc2-di{border:1px solid rgba(214,168,75,.25);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.rc2-di .h{display:flex;align-items:center;gap:10px}.rc2-di .h>div{flex:1;min-width:0}.rc2-di .h b{display:block;font-size:16px}.rc2-di .h small{color:var(--kv2-text-2,#bfb49a)}.rc2-di .h strong{font-size:20px}
+.rc2-di .pb{height:8px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden}.rc2-di .pb i{display:block;height:100%}
+.rc2-di .avs-b{align-self:flex-end}
+@media (max-width:1100px){.rc2-c>b{font-size:16px}.rc2-e{padding:4px 6px}.rc2-e em{font-size:12px}.rc2-e small{font-size:11px}.rc2-lg span{font-size:12.5px}}
+@media (max-width:760px){.rc2-hd{flex-wrap:wrap}.rc2-tt h2{font-size:20px}.rc2-cal{min-height:0}.rc2-g{grid-template-rows:repeat(var(--rows,5),minmax(92px,auto))}
+ .rc2-m b{font-size:17px;min-width:0}.rc2-lg{margin-left:0;width:100%;gap:10px}.rc2-wd span{font-size:12px}.rc2-c{padding:5px 4px}.rc2-c>b{font-size:14px}
+ .rc2-e{padding:3px 4px;gap:4px}.rc2-e i{width:8px;height:8px}.rc2-e em{font-size:10.5px}.rc2-e small{font-size:10px}}
+html[data-theme="light"] .rc2-cal{background:#fffdf8;border-color:#e2c27a}html[data-theme="light"] .rc2-tt h2,html[data-theme="light"] .rc2-m b{color:#8a6414}html[data-theme="light"] .rc2-tt p{color:#5a4f3c}
+html[data-theme="light"] .rc2-wd span,html[data-theme="light"] .rc2-c>b,html[data-theme="light"] .rc2-lg span{color:#2b2418}html[data-theme="light"] .rc2-c,html[data-theme="light"] .rc2-wd span{border-color:#eee4d0}
+html[data-theme="light"] .rc2-c.o>b{color:#c4b9a3}html[data-theme="light"] .rc2-e em{color:#1d180f}html[data-theme="light"] .rc2-e small{color:#4a3f2c}html[data-theme="light"] .rc2-c.t .rc2-e{background:rgba(255,255,255,.85)}
+html[data-theme="light"] .rc2-nv{background:#fff;color:#8a6414}
+
+.rc2-ag{display:none}
+@media (max-width:760px){.rc2-c .rc2-e{padding:0;border:0;background:none!important;width:auto}.rc2-c .rc2-e span{display:none}.rc2-c .rc2-e i{width:10px;height:10px;margin:0}
+ .rc2-c{flex-direction:column;align-items:flex-start}.rc2-g{grid-template-rows:repeat(var(--rows,5),minmax(58px,auto))}
+ .rc2-ag{display:flex;flex-direction:column;gap:8px;padding:10px;border-top:1px solid rgba(214,168,75,.25)}.rc2-ag .rc2-e em{font-size:14px}.rc2-ag .rc2-e small{font-size:12.5px}}
+
+/* sel kalendar: tinggi ikut ruang; label padat bila sel rendah */
+@media (min-width:761px) and (max-height:860px){.rc2-c{padding:5px 7px;gap:3px}.rc2-c>b{font-size:16px}.rc2-e{padding:3px 8px}.rc2-e em{font-size:12.5px}.rc2-e small{font-size:11.5px}.rc2-bar{padding:6px 14px}.rc2-wd span{padding:5px 0;font-size:14px}}
+
+/* label release padat: nama + bilangan style dalam satu baris; semua siri dipaparkan */
+.rc2-c{gap:4px}
+.rc2-c .rc2-e{align-items:center;padding:4px 9px;border-radius:8px;gap:7px}
+.rc2-c .rc2-e i{margin-top:0;width:9px;height:9px}
+.rc2-c .rc2-e span{flex-direction:row;align-items:baseline;justify-content:space-between;gap:8px;flex:1;min-width:0}
+.rc2-c .rc2-e em{font-size:13px;letter-spacing:.2px;min-width:0}
+.rc2-c .rc2-e small{font-size:11.5px;font-weight:700;white-space:nowrap;opacity:.85;flex:none}
+.rc2-c.n2 .rc2-e{padding:3px 8px}
+.rc2-c.n3{gap:3px}.rc2-c.n3 .rc2-e{padding:2px 7px;gap:6px}.rc2-c.n3 .rc2-e em{font-size:12px}.rc2-c.n3 .rc2-e small{font-size:10.5px}
+.rc2-c.n3>b{font-size:15px}
+.rc2-c .rc2-e.r{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.38)}.rc2-c .rc2-e.g{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.38)}
+
+/* baris minggu yang ada banyak release jadi lebih tinggi; baris lain mengecil — tiada nama terpotong */
+@media (min-width:761px){.rc2-g{grid-template-rows:repeat(var(--rows,5),auto)!important;align-content:stretch}.rc2-c{overflow:visible}}
+.rc2-c.n3 .rc2-e{padding:2px 7px}
 </style>
 </head>
 <body>
@@ -7469,7 +7537,7 @@ const ICONS={
 const ic=(n,s='')=>`<svg class="kv2-i" viewBox="0 0 24 24" ${s}>${ICONS[n]}</svg>`;
 
 const NAV_MAP=[
-  {cat:'Overview',items:[{id:'dashboard',label:'Warehouse Overview',icon:'grid'},{id:'prod-exec',label:'Production Summary',icon:'chart'},{id:'manpower-productivity',label:'Manpower Productivity',icon:'users'}]},
+  {cat:'Overview',items:[{id:'dashboard',label:'Warehouse Overview',icon:'grid'},{id:'release-cal',label:'Release Calendar',icon:'cal'},{id:'prod-exec',label:'Production Summary',icon:'chart'},{id:'manpower-productivity',label:'Manpower Productivity',icon:'users'}]},
   {cat:'Inbound Operations',items:[
     {id:'inbound-dash',label:'Inbound Dashboard',icon:'grid'},
     {id:'garment-order-test',label:'Garment Order',icon:'clipboard'},
@@ -7619,7 +7687,7 @@ function kv2Go(id){
   document.getElementById('kv2Crumb').innerHTML=`Khatam ${ic('chev','style="width:12px;height:12px;transform:rotate(-90deg)"')} ${f.g.cat} ${ic('chev','style="width:12px;height:12px;transform:rotate(-90deg)"')} <b>${f.it.label}</b>`;
   const c=document.getElementById('kv2Content');
   const banner=`<div class="kv2-notice">${ic('info')}<div><strong>Preview UI V2.</strong> Static data only — no Firebase connection and no data is saved. Menu names are placeholders until the real tabs of the old system are mapped.</div></div>`;
-  const pages={'dashboard':pageDashboard,'prod-exec':pageProdExec,'design-system':pageDesignSystem,'rm-receive':pageRmReceive,'rm-sto':pageRmSto,'rm-stock':pageRmBalance,'rm-sticker':pageRmSticker,'rm-arriving':pageRmArriving,'production-summary':pageProductionSummary,'production-received-product':pageRecvProduct,'production-bulk-qc':pageBulkQc,'production-timeline':pageProductionTimeline,'production-gsheet-links':pageGsheetLinks,'production-release-calendar':pageProductionReleaseCalendar,'garment-order-test':pageGarmentOrder,'inbound-sto':pageInboundSto,'inbound-board':pageInboundBoard,'inbound-fg-arriving':pageFgArriving,'sto-mgmt':pageStoMgmt,'picking-new':pageOutPicking,'packing-mgmt':pageOutPacking,'delivered-new':pageDoTracking,'fleet-do-tracking':pageDoTracking,'fleet-today':pageFleetToday,'fleet-trips-new':pageTripMgmt,'fleet-board-new':pageTripDispatch,'fleet-driver-trip-summary':pageDriverTripSummary,'stock-balance':pageFgStock,'staff':pageManpower,'attendance':pageWorkSched,'roles':pageAdminAccess,'production-stock-balance':pageFgStock,'daily-target':pageDailyTarget,'manpower-productivity':pageMpr,'inbound-dash':(typeof pageIbd==='function'?pageIbd:null),'outbound-dash':(typeof pageObd==='function'?pageObd:null),'location-schedule':(typeof pageLs==='function'?pageLs:null),'ops-dash':(typeof pageOps==='function'?pageOps:null),'bulk-confirm':pageBulkConfirm,'release-stock':pageBrs,'sku-verify':(typeof pageSv==='function'?pageSv:null),'boutiques':pageBoutiqueDir};
+  const pages={'dashboard':pageDashboard,'prod-exec':pageProdExec,'design-system':pageDesignSystem,'rm-receive':pageRmReceive,'rm-sto':pageRmSto,'rm-stock':pageRmBalance,'rm-sticker':pageRmSticker,'rm-arriving':pageRmArriving,'production-summary':pageProductionSummary,'production-received-product':pageRecvProduct,'production-bulk-qc':pageBulkQc,'production-timeline':pageProductionTimeline,'production-gsheet-links':pageGsheetLinks,'production-release-calendar':pageProductionReleaseCalendar,'garment-order-test':pageGarmentOrder,'inbound-sto':pageInboundSto,'inbound-board':pageInboundBoard,'inbound-fg-arriving':pageFgArriving,'sto-mgmt':pageStoMgmt,'picking-new':pageOutPicking,'packing-mgmt':pageOutPacking,'delivered-new':pageDoTracking,'fleet-do-tracking':pageDoTracking,'fleet-today':pageFleetToday,'fleet-trips-new':pageTripMgmt,'fleet-board-new':pageTripDispatch,'fleet-driver-trip-summary':pageDriverTripSummary,'stock-balance':pageFgStock,'staff':pageManpower,'attendance':pageWorkSched,'roles':pageAdminAccess,'production-stock-balance':pageFgStock,'daily-target':pageDailyTarget,'manpower-productivity':pageMpr,'inbound-dash':(typeof pageIbd==='function'?pageIbd:null),'outbound-dash':(typeof pageObd==='function'?pageObd:null),'location-schedule':(typeof pageLs==='function'?pageLs:null),'ops-dash':(typeof pageOps==='function'?pageOps:null),'release-cal':(typeof pageRc2==='function'?pageRc2:null),'bulk-confirm':pageBulkConfirm,'release-stock':pageBrs,'sku-verify':(typeof pageSv==='function'?pageSv:null),'boutiques':pageBoutiqueDir};
   const isMk=MK_PAGES.has(id);c.classList.toggle('is-mk',isMk);document.getElementById('kv2App').classList.toggle('on-mk',isMk);
   c.innerHTML=(isMk?'':banner)+(pages[id]?pages[id]():pageModule(f.g,f.it));
   if(id==='rm-receive'){renderRmReceiveTab();renderRmPickTab();setRmReceivePickMode(rmReceivePickMode);setRmItemType(rmReceiveItemType);}
@@ -7635,7 +7703,7 @@ function kv2Go(id){
   if(id==='staff')initManpower();
   if(id==='attendance')initWorkSched();
   if(id==='roles')(window.initAdminAccess||initAdminAccess)();
-  if(id==='daily-target')initDailyTarget();if(id==='inbound-dash')initIbd();if(id==='outbound-dash'&&typeof initObd==='function')initObd();if(id==='location-schedule'&&typeof initLs==='function')initLs();if(id==='ops-dash'&&typeof initOps==='function')initOps();if(id==='manpower-productivity')initMpr();
+  if(id==='daily-target')initDailyTarget();if(id==='inbound-dash')initIbd();if(id==='outbound-dash'&&typeof initObd==='function')initObd();if(id==='location-schedule'&&typeof initLs==='function')initLs();if(id==='ops-dash'&&typeof initOps==='function')initOps();if(id==='release-cal'&&typeof initRc2==='function')initRc2();if(id==='manpower-productivity')initMpr();
   if(id==='bulk-confirm')initBulkConfirm();if(id==='release-stock')initBrs();if(id==='sku-verify'&&typeof initSv==='function')initSv();if(id==='boutiques')initBoutiqueDir();
   if(id==='dashboard')initDashboard();
   if(id==='production-gsheet-links')initGsheetLinksTab();
@@ -7866,7 +7934,7 @@ const MKI={
  chev1:'<path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
 };
 const mi=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${MKI[n]}</svg>`;
-const MK_PAGES=new Set(['sku-verify','ops-dash','location-schedule','outbound-dash','inbound-dash','manpower-productivity','prod-exec','boutiques','release-stock','dashboard','bulk-confirm','daily-target','production-stock-balance','roles','staff','attendance','stock-balance','production-received-product','rm-sto','rm-stock','rm-sticker','rm-arriving','rm-receive','production-summary','production-bulk-qc','production-timeline','production-gsheet-links','production-release-calendar','garment-order-test','inbound-sto','inbound-board','inbound-fg-arriving','sto-mgmt','picking-new','packing-mgmt','delivered-new','fleet-do-tracking','fleet-today','fleet-trips-new','fleet-board-new','fleet-driver-trip-summary']);
+const MK_PAGES=new Set(['release-cal','sku-verify','ops-dash','location-schedule','outbound-dash','inbound-dash','manpower-productivity','prod-exec','boutiques','release-stock','dashboard','bulk-confirm','daily-target','production-stock-balance','roles','staff','attendance','stock-balance','production-received-product','rm-sto','rm-stock','rm-sticker','rm-arriving','rm-receive','production-summary','production-bulk-qc','production-timeline','production-gsheet-links','production-release-calendar','garment-order-test','inbound-sto','inbound-board','inbound-fg-arriving','sto-mgmt','picking-new','packing-mgmt','delivered-new','fleet-do-tracking','fleet-today','fleet-trips-new','fleet-board-new','fleet-driver-trip-summary']);
 const MK_TOPBAR=`<div class="mk-topbar"><button class="mk-bell" aria-label="Notifications" onclick="kv2TogglePop(event)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3a1.5 1.5 0 0 0-3 0v1.16A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg></button><span class="mk-sep"></span>
   <div class="kv2-theme" title="Theme (preview)"><span class="a"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><svg viewBox="0 0 24 24"><path fill="currentColor" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span></div></div>`;
 function mkFit(){
@@ -12167,7 +12235,7 @@ function dbSeriesAll(opt){opt=opt||{};const today=TL_TODAY,tl=(()=>{try{return b
     else{const others=names.filter(n=>norm(n)!==norm(series)&&norm(n).length>3),dd=iso=>Math.abs((new Date(iso+'T00:00')-new Date(d+'T00:00'))/864e5);
       styles=tl.filter(r=>{if(norm(r.series)!==norm(series))return false;if(r.releaseDateIso&&dd(r.releaseDateIso)>7){excluded.push(r);return false}
         const P=norm(r.officialProductName);const o=others.find(n=>(' '+P+' ').includes(' '+norm(n)+' '));if(o){r._otherCol=o;excluded.push(r);return false}return true})}
-    const S=styles.map(r=>({r,s:dbStyle(r,d)})),done=S.filter(x=>x.s.done).length,ready=S.length?Math.round(S.reduce((a,x)=>a+x.s.score,0)/S.length*100):null;
+    const S=styles.map(r=>({r,s:dbStyle(r,d)})).filter(x=>{if(x.s&&x.s.laterOnly){excluded.push(x.r);return false}return true}),done=S.filter(x=>x.s.done).length,ready=S.length?Math.round(S.reduce((a,x)=>a+x.s.score,0)/S.length*100):null;
     out.push({excluded,series,label:c.labels.join(' · ')||series,tags:c.tags,styleRelease:!!(c.styles&&c.styles.length&&c.src==='Release Calendar'),src:c.src,date:d,days:Math.round((new Date(d+'T00:00')-new Date(today+'T00:00'))/864e5),S,total:S.length,done,ip:S.filter(x=>!x.s.done&&['whp','qc','pp','rtd','dist'].some(k=>x.s[k]&&(x.s[k][0]==='g'||x.s[k][0]==='y'))).length,pend:S.length-done-S.filter(x=>!x.s.done&&['whp','qc','pp','rtd','dist'].some(k=>x.s[k]&&(x.s[k][0]==='g'||x.s[k][0]==='y'))).length,ready,complete:S.length>0&&done===S.length})});
   return out}
 /* 6 peringkat aliran kerja: % = style yang SIAP di peringkat itu / jumlah style */
@@ -14025,7 +14093,7 @@ function kvLogout(){const a=kvAuth();try{if(a&&typeof a.logout==='function')a.lo
     var cr=c.getBoundingClientRect();if(!cr.width)return;
     var best=null,bf=0,n=0,tw=document.createTreeWalker(c,NodeFilter.SHOW_ELEMENT),e;
     while((e=tw.nextNode())&&n<600){n++;
-      if(e.closest('.kv2-notice,button,select,option,label,table,.ops-top'))continue;
+      if(e.closest('.kv2-notice,button,select,option,label,table,.ops-top,.rc2-hd,.rc2-cal'))continue;
       var own='';for(var k=0;k<e.childNodes.length;k++){var ch=e.childNodes[k];if(ch.nodeType===3)own+=ch.textContent;else if(ch.nodeType===1&&/^(B|SPAN|EM|I|STRONG|SMALL)$/.test(ch.tagName))own+=ch.textContent}
       own=own.trim();if(own.length<3||own.length>70||!/[a-z]{3}/i.test(own))continue;
       var r=e.getBoundingClientRect();if(!r.height)continue;var top=r.top-cr.top;if(top>260)break;
@@ -15391,12 +15459,13 @@ function opsMonList(){const c=TL_TODAY.slice(0,7),o=[];for(let k=-3;k<=9;k++)o.p
 function opsAggMap(L){return L.map(S=>{const agg=DB_STG.map(([k,l])=>{const v=S.S.map(x=>x.s.done?'g':((x.s[k]||['x'])[0])),n=v.length,g=v.filter(c=>c==='g').length,y=v.filter(c=>c==='y').length;
   return{k,l,g,n,cls:!n?'n':g===n?'g':(g||y)?'y':v.some(c=>c==='r')?'r':'n'}});return Object.assign({},S,{agg,pct:S.ready==null?null:S.ready})})}
 var OPS_MC={};
-function opsMonthSeries(ym){const key=ym+'|'+TL_TODAY+'|'+(window.OPS_SER3?OPS_SER3.length:0)+'|'+((typeof RCM!=='undefined'&&RCM.events)?RCM.events.length:0);if(OPS_MC[ym]&&OPS_MC[ym].k===key)return OPS_MC[ym].v;
+function opsMonthSeries(ym){let tk='';try{if(typeof KS_LAST!=='undefined'&&KS_LAST&&typeof KS_LAST==='object'){if(!KS_LAST.__t)Object.defineProperty(KS_LAST,'__t',{value:Math.random().toString(36).slice(2)});tk=KS_LAST.__t}tk+='/'+(typeof campaignTimelineList!=='undefined'?campaignTimelineList.length:0)+'/'+(typeof KS_PAT_ROWS!=='undefined'&&KS_PAT_ROWS?KS_PAT_ROWS.length:0)}catch(e){}
+  const key=ym+'|'+TL_TODAY+'|'+(window.OPS_SER3?OPS_SER3.length:0)+'|'+((typeof RCM!=='undefined'&&RCM.events)?RCM.events.length:0)+'|'+tk;if(OPS_MC[ym]&&OPS_MC[ym].k===key&&Date.now()-(OPS_MC[ym].at||0)<4000)return OPS_MC[ym].v; /* cache pendek — status Bulk QC / Bulk Confirmation sentiasa terkini */
   const st=ym+'-01',en=opsYmShift(ym,1)+'-01',out=[],seen=new Set();
   const push=a=>(a||[]).forEach(x=>{if(x.date<st||x.date>=en||!(x.total>0))return;const k=String(x.series).toUpperCase()+'|'+x.date;if(seen.has(k))return;seen.add(k);out.push(x)});
   try{if(en>TL_TODAY){const days=Math.round((new Date(en+'T00:00')-new Date(TL_TODAY+'T00:00'))/864e5);push(dbSeriesAll({days}))}}catch(e){}
   try{if(st<TL_TODAY){const ev=((typeof RCM!=='undefined'&&RCM.events)||[]).filter(e=>{const i=wsIso(e.date);return i>=st&&i<en&&i<TL_TODAY});if(ev.length)push(dbSeriesAll({events:ev}))}}catch(e){}
-  const v=opsAggMap(out.sort((a,b)=>a.date.localeCompare(b.date)));OPS_MC[ym]={k:key,v};return v}
+  const v=opsAggMap(out.sort((a,b)=>a.date.localeCompare(b.date)));OPS_MC[ym]={k:key,v,at:Date.now()};return v}
 function opsMonNav(){const el=$id('opsMonNav');if(!el)return;const L=opsMonList();
   el.innerHTML=`<button type="button" onclick="opsMon(-1)" title="Previous month">‹</button><select onchange="opsMonSet(this.value)"><option value="" ${OPSX.ym?'':'selected'}>Next 3 Weeks</option>${L.map(m=>`<option value="${m}" ${OPSX.ym===m?'selected':''}>${opsYmLabel(m)}</option>`).join('')}</select><button type="button" onclick="opsMon(1)" title="Next month">›</button>`}
 function opsMonSet(v){OPSX.ym=v||'';OPSX.page=0;if(v){OPSC.cal=v;OPSC.sel=''}opsSerRender();opsCalRender()}
@@ -15533,7 +15602,7 @@ function rtSchedule(){clearTimeout(RTC.ap);RTC.ap=setTimeout(()=>rtApply(false),
 /* kunci data yang dibaca oleh setiap pemuat modul */
 const RT_KEYS=new WeakMap();
 function rtKeys(f){if(RT_KEYS.has(f))return RT_KEYS.get(f);const ks=[];try{const src=f.toString(),re=/KVS\.mem\[\s*([A-Za-z_$][\w$]*|'[^']+'|"[^"]+")\s*\]/g;let m;while((m=re.exec(src))){let k=m[1];if(/^['"]/.test(k))k=k.slice(1,-1);else{try{k=(0,eval)(k)}catch(e){k=null}}if(typeof k==='string'&&!ks.includes(k))ks.push(k)}}catch(e){}RT_KEYS.set(f,ks);return ks}
-function rtHot(force){const D=new Set(RTC.dirty);RTC.dirty.clear();rtChip(false);if(!D.size&&!force)return;let n=0;RTC.hotAt=Date.now();SYNC.muteUntil=Date.now()+2500;
+function rtHot(force){const D=new Set(RTC.dirty);RTC.dirty.clear();rtChip(false);if(!D.size&&!force)return;try{OPS_MC={};if(typeof DB_GOT_C!=='undefined')DB_GOT_C.t=0}catch(e){}let n=0;RTC.hotAt=Date.now();SYNC.muteUntil=Date.now()+2500;
   (window.KVS_LOADERS||[]).forEach(f=>{const ks=rtKeys(f);if(ks.length&&ks.some(k=>D.has(k))){try{f(true);n++}catch(e){}}});
   /* lukis semula halaman semasa dengan data baharu, kekalkan kedudukan skrol */
   try{const els=[document.scrollingElement,document.querySelector('.kv2-content'),document.querySelector('.kv2-main')],sc=els.map(e=>e?e.scrollTop:0);
@@ -15554,7 +15623,7 @@ window.addEventListener('load',()=>{let v=null;try{v=JSON.parse(sessionStorage.g
 (function(){const A=window.KHATAM_AUTH;if(!A||!A.logout)return;const lo=A.logout;A.logout=function(){try{if(RTC.ch&&SB.c)SB.c.removeChannel(RTC.ch)}catch(e){}RTC.ch=null;rtCacheClear();return lo.apply(this,arguments)}})();
 
 /* ===== Nombor versi sistem (ditukar setiap kali dikemas kini) — untuk semak sama ada versi terbaru dah di-upload ===== */
-window.KIMS_VER='2026.12.24-06';
+window.KIMS_VER='2026.12.24-14';
 (function(){const put=()=>{try{
   const u=document.querySelector('.kv2-user');if(u&&!document.getElementById('kimsVer')){const d=document.createElement('div');d.id='kimsVer';d.className='kims-ver';d.title='System version';d.textContent='Version '+KIMS_VER;u.parentNode.insertBefore(d,u.nextSibling)}
   const f=document.querySelector('.lg-foot');if(f&&!document.getElementById('kimsVerLg')){const d=document.createElement('div');d.id='kimsVerLg';d.className='kims-ver lg';d.textContent='Version '+KIMS_VER;f.parentNode.insertBefore(d,f.nextSibling)}
@@ -15598,6 +15667,84 @@ kvsReady.then(()=>{try{const v=KVS.mem['kv2__inb_records'];if(v){const a=JSON.pa
 kvsReady.then(()=>{try{const v=KVS.mem['kv2__rollcages'];if(v){const a=JSON.parse(v);if(Array.isArray(a))a.forEach(x=>{let rc=rollcages.find(r=>r.name===x.name);if(!rc){rc={name:x.name};rollcages.push(rc)}if(x.outboundHold)rc.outboundHold=x.outboundHold;else delete rc.outboundHold;rc.lastReleasedAt=x.lastReleasedAt||undefined;rc.lastReleasedBy=x.lastReleasedBy||undefined})}}catch(e){}});
 kvsReady.then(()=>{try{const v=KVS.mem['kv2__pack_stations'];if(v){const a=JSON.parse(v);if(Array.isArray(a))a.forEach(x=>{const st=packingStations.find(s=>s.name===x.name);if(st){st.status=x.status||'on';if(Array.isArray(x.manpower))st.manpower=x.manpower}})}}catch(e){}});
 kvsReady.then(()=>{try{const v=KVS.mem['kv2__sla'];if(v){const o=JSON.parse(v);if(o&&typeof o==='object'){Object.keys(sla).forEach(k=>delete sla[k]);Object.assign(sla,o)}}}catch(e){}});
+
+/* =====================================================================
+   RELEASE CALENDAR (Overview) — kalendar bulanan penuh; data sebenar sahaja
+   Sumber: Release Calendar (Google Sheet) + tarikh release dalam Timeline — sama seperti Operations Dashboard (opsMonthSeries).
+   Status: Hijau = siap · Emas = sedang berjalan · Biru = akan datang · Merah = lewat / perlu perhatian
+   ===================================================================== */
+var RC2={ym:''};
+/* status ringkas: Ready = semua style dah sampai 'Ready for Delivery' (atau siap diedar); selain itu Not Ready */
+function rc2St(S){const st=k=>((S.agg||[]).find(a=>a.k===k)||{}).cls;if(S.complete||S.pct>=100||st('rtd')==='g'||st('dist')==='g')return['g','Ready'];return['r','Not Ready']}
+function pageRc2(){if(!RC2.ym)RC2.ym=TL_TODAY.slice(0,7);
+  return `<div class="mk-page avs mp rc2" id="mkPage"><section class="rc2-hd"><div class="rc2-tt"><span class="rc2-ic">${dbI('cal')}</span><div><h2>Release Calendar</h2><p>Upcoming series release schedule</p></div></div>
+    <div class="rc2-hr"><button type="button" class="avs-b gold" onclick="rc2Refresh()">${avsI('ref')}Refresh</button><span class="avs-upd" id="rc2Clock">${dbI('clock')}<span></span></span></div></section>
+    <section class="rc2-cal" id="rc2Cal"></section></div>`}
+function rc2Render(){const el=$id('rc2Cal');if(!el||kv2Current!=='release-cal')return;const E=esc,ym=RC2.ym,a=ym.split('-').map(Number);
+  let L=[];try{L=opsMonthSeries(ym)}catch(e){}
+  /* masukkan juga hujung bulan sebelum/selepas yang kelihatan dalam grid */
+  const first=new Date(a[0],a[1]-1,1),lead=first.getDay(),nd=new Date(a[0],a[1],0).getDate(),rows=Math.ceil((lead+nd)/7),cells=[];
+  const start=new Date(a[0],a[1]-1,1-lead),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const by={};const add=x=>(x||[]).forEach(S=>{(by[S.date]=by[S.date]||[]).some(o=>o.series===S.series)||by[S.date].push(S)});add(L);
+  try{if(lead)add(opsMonthSeries(opsYmShift(ym,-1)));if(lead+nd<rows*7)add(opsMonthSeries(opsYmShift(ym,1)))}catch(e){}
+  RC2.by=by;
+  /* tunggu data Google Sheets (Timeline + Release Calendar) siap dimuat — kalau tidak, siri tiada style & kalendar nampak kosong */
+  const loading=(()=>{const w=[];try{const u=gslRead().tl||{};if((u.summary&&!KS_LAST.summary)||(u.patawali&&!KS_LAST.patawali)||(u.accessories&&!KS_LAST.accessories))if(KS_STATE.st!=='error')w.push('tl')}catch(e){}
+    try{if(rcmOn()&&(RCM.st==='idle'||RCM.st==='loading'))w.push('rc')}catch(e){}
+    try{const G=gslRead().got||{};if((G.fg||G.merch)&&(GOT_SRC.st==='sample'||GOT_SRC.st==='loading'))w.push('go')}catch(e){}return w.length>0})();
+  clearTimeout(rc2Render.tw);if(loading&&(rc2Render.n=(rc2Render.n||0)+1)<80)rc2Render.tw=setTimeout(()=>{OPS_MC={};rc2Render()},1500);else if(!loading){if(rc2Render.n)OPS_MC={};rc2Render.n=0}
+  for(let i=0;i<rows*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d),out=d.getMonth()!==a[1]-1,list=(by[k]||[]),max=list.length; /* papar SEMUA siri — tiada '+N more' */
+    cells.push(`<div class="rc2-c${out?' o':''}${k===TL_TODAY?' t':''}${list.length?' h':''}${list.length>=3?' n3':list.length===2?' n2':''}" ${list.length?`onclick="rc2Day('${k}')"`:''}><b>${d.getDate()}</b>
+      ${list.slice(0,max).map(S=>{const st=rc2St(S),j=L.indexOf(S);return `<button type="button" class="rc2-e ${st[0]}" title="${E(S.label||S.series)} · ${st[1]}${S.pct!=null?' · '+S.pct+'%':''}" onclick="event.stopPropagation();rc2Open('${k}','${jsq(S.series)}')"><i></i><span><em>${E(S.series)}</em><small>${S.total} style${S.total===1?'':'s'}</small></span></button>`}).join('')}
+      ${list.length>max?`<button type="button" class="rc2-more" onclick="event.stopPropagation();rc2Day('${k}')">+${list.length-max} more</button>`:''}</div>`)}
+  el.style.setProperty('--rows',rows);
+  el.innerHTML=`<div class="rc2-bar"><button type="button" class="rc2-nv" onclick="rc2Go(-1)" title="Previous month">‹</button><span class="rc2-m">${dbI('cal')}<b>${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b></span><button type="button" class="rc2-nv" onclick="rc2Go(1)" title="Next month">›</button>
+      ${ym!==TL_TODAY.slice(0,7)?`<button type="button" class="rc2-td" onclick="RC2.ym=TL_TODAY.slice(0,7);rc2Render()">Today</button>`:''}${loading?'<span class="rc2-ld"><span class="db-spin"></span>Loading release data…</span>':''}
+      <div class="rc2-lg"><span><i class="g"></i>Ready</span><span><i class="r"></i>Not Ready</span></div></div>
+    <div class="rc2-wd">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w=>`<span>${w}</span>`).join('')}</div><div class="rc2-g">${cells.join('')}</div>
+    <div class="rc2-ag">${L.length?L.map(S=>{const st=rc2St(S);return `<button type="button" class="rc2-e ${st[0]}" onclick="rc2Open('${S.date}','${jsq(S.series)}')"><i></i><span><em>${E(S.series)}</em><small>${new Date(S.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})} · ${S.total} style${S.total===1?'':'s'} · ${st[1]}</small></span></button>`}).join(''):'<div class="avs-empty">No release this month.</div>'}</div>`;
+  rc2Fit()}
+function rc2Fit(){const el=$id('rc2Cal');if(!el)return;if(window.innerWidth<=760){el.style.height='';return}
+  /* ukur kedudukan sebenar (abaikan skrol), muatkan kalendar tepat dalam skrin */
+  const scs=[document.scrollingElement,document.querySelector('.kv2-content'),document.querySelector('.kv2-main')].filter(Boolean);let off=0;scs.forEach(x=>{off+=x.scrollTop||0});
+  const top=el.getBoundingClientRect().top+off;let padB=14;try{const c=document.querySelector('.kv2-content');if(c)padB=Math.max(10,parseFloat(getComputedStyle(c).paddingBottom)||0)}catch(e){}
+  const z=(el.offsetHeight&&el.getBoundingClientRect().height/el.offsetHeight)||1; /* zum halaman (skrin besar) */
+  el.style.height=Math.max(380,Math.floor((window.innerHeight-top-padB*z)/z))+'px';scs.forEach(x=>{if(x.scrollTop)x.scrollTop=0})}
+window.addEventListener('resize',()=>{if(typeof kv2Current!=='undefined'&&kv2Current==='release-cal')rc2Fit()});
+function rc2Go(n){RC2.ym=opsYmShift(RC2.ym,n);rc2Render()}
+function rc2Find(k,series){return((RC2.by||{})[k]||[]).find(S=>S.series===series)}
+function rc2Open(k,series){const S=rc2Find(k,series);if(!S)return;try{const j=dbSeriesOpen().findIndex(x=>x.series===S.series&&x.date===S.date);return dbStyles(j>=0?j:S)}catch(e){rc2Day(k)}}
+function rc2Day(k){const list=(RC2.by||{})[k]||[];if(!list.length)return;const E=esc;
+  kv2OpenDrawer('Releases — '+new Date(k+'T00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
+   `<div class="rc2-dw">${list.map(S=>{const st=rc2St(S),pc=S.pct==null?0:S.pct,col={g:'#22c55e',y:'#fbbf24',b:'#3b82f6',r:'#ef4444'}[st[0]];
+     return `<div class="rc2-di"><div class="h"><span class="rc2-dot ${st[0]}"></span><div><b>${E(S.series)}</b><small>${S.total} style${S.total===1?'':'s'} · ${E(st[1])}${S.label&&S.label!==S.series?' · '+E(S.label):''}</small></div><strong style="color:${col}">${S.pct==null?'–':S.pct+'%'}</strong></div>
+       <div class="pb"><i style="width:${pc}%;background:${col}"></i></div>${typeof opsTlHTML==='function'?opsTlHTML(S):''}
+       <button type="button" class="avs-b ghost sm" onclick="rc2Open('${k}','${jsq(S.series)}')">View styles ${dbI('arr')}</button></div>`}).join('')}</div>`,KV2_FOOT_CLOSE)}
+function rc2Refresh(){try{const u=gslRead().tl;if(u.summary||u.patawali||u.accessories)kvTimelineRefresh(u,()=>{try{OPS_MC={};rc2Render()}catch(e){}})}catch(e){}
+  try{if(rcmOn()&&!rcmLoad.busy){const p=rcmLoad();if(p&&p.then)p.then(()=>{OPS_MC={};rc2Render()})}}catch(e){}OPS_MC={};rc2Render();kv2Toast('Release Calendar refreshed.')}
+function initRc2(){clearInterval(initRc2.t);try{if(rcmOn()&&(RCM.st==='idle'||!RCM.events.length)&&!rcmLoad.busy){const p=rcmLoad();if(p&&p.then)p.then(()=>{OPS_MC={};rc2Render()})}}catch(e){}
+  const tick=()=>{const c=$id('rc2Clock');if(!c){clearInterval(initRc2.t);return}c.querySelector('span').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};tick();
+  let n=0;initRc2.t=setInterval(()=>{tick();n++;try{if(n<60&&n%2===0&&rcmOn()&&RCM.st!=='loading'&&$id('rc2Cal')&&$id('rc2Cal').querySelector('.rc2-ld')){OPS_MC={};rc2Render()}}catch(e){}},1000);
+  rc2Render();requestAnimationFrame(rc2Fit)}
+
+/* ===== Order SELEPAS tarikh release = bukan untuk release itu (untuk release akan datang).
+   • Style yang ada batch sebelum release (dah lengkap) + batch selepas release → Ready; batch selepas release diabaikan.
+   • Style yang SEMUA batch-nya di-order selepas release → tidak dikira dalam release itu langsung. ===== */
+function dbRestock(r,relIso){const nz=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim(),SR=nz(r.series),PN=' '+nz(r.officialProductName)+' ';
+  const bs=dbGotModels().filter(b=>nz(b.series)===SR);if(!bs.length)return null;let L=[];bs.forEach(b=>(b.skus||[]).forEach(k=>{const T=nz(k.type);if(T&&PN.includes(' '+T+' '))L.push({b,k})}));const byType=L.length>0;if(!byType)bs.forEach(b=>(b.skus||[]).forEach(k=>L.push({b,k})));
+  const B=[...new Set(L.map(x=>x.b))],pre=B.filter(b=>b.doDate&&b.doDate<=relIso),post=B.filter(b=>b.doDate&&b.doDate>relIso);
+  if(!post.length)return null;
+  if(!pre.length)return byType?{laterOnly:true,post:post.map(b=>b.label+' · ordered '+b.doDate)}:null; /* padanan ikut siri sahaja — tak cukup pasti untuk buang style */
+  if(!pre.every(b=>b.putaway==='Done'||b.status==='Complete'))return null;
+  const preRec=L.filter(x=>pre.includes(x.b)).reduce((a,x)=>a+(x.k.rec||x.k.sheetRec||0),0);
+  return{preRec,post:post.map(b=>b.label+' · ordered '+b.doDate)}}
+dbStyle=(function(o){return function(r,relIso){const res=o.apply(this,arguments);try{if(!relIso||res.done)return res;const info=dbRestock(r,relIso);if(!info)return res;
+    if(info.laterOnly){res.laterOnly=true;return res}
+    const note='Later order (not for this release): '+info.post.join(', ');
+    res.whp=['g','Received & put away for this release ('+fmt(info.preRec)+' pcs) · '+note];['qc','pp','rtd','dist'].forEach(x=>{res[x]=['g','Released (later order not counted)']});
+    res.restock=info;res.score=1;res.done=true}catch(e){}return res}})(dbStyle);
+/* Release Calendar perlukan data Garment Order (untuk tarikh order setiap batch) */
+initRc2=(function(o){return function(){try{const L=gslRead().got||{};if((L.fg||L.merch)&&GOT_SRC.st==='sample'){GOT_SRC.st='loading';gotLines.splice(0,gotLines.length);gotLoad().then(()=>{DB_GOT_C.t=0;OPS_MC={};rc2Render()})}}catch(e){}return o.apply(this,arguments)}})(initRc2);
 </script>
 </body>
 </html>
