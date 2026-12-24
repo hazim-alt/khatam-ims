@@ -7312,6 +7312,10 @@ html[data-theme="light"] #kimsUpd{background:#fffdf8;color:#2b2418}html[data-the
 @keyframes kimsPulse{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
 #kimsDbChip.live i{background:#22c55e!important;box-shadow:0 0 6px #22c55e}
 html[data-theme="light"] #kimsRtChip{background:#fffdf8;color:#8a6414}
+
+.kims-ver{padding:4px 18px 10px;font-size:11.5px;letter-spacing:.3px;color:#9d937e;text-align:center}
+.kims-ver.lg{padding:6px 0 0;opacity:.8}
+html[data-theme="light"] .kims-ver{color:#7a705c}
 </style>
 </head>
 <body>
@@ -15515,6 +15519,13 @@ window.addEventListener('load',()=>{let v=null;try{v=JSON.parse(sessionStorage.g
   if(v&&v.h===location.hash)setTimeout(()=>{const el=[document.scrollingElement,document.querySelector('.kv2-content'),document.querySelector('.kv2-main')];el.forEach((e,i)=>{if(e&&v.sc[i])e.scrollTop=v.sc[i]})},1800)});
 /* log keluar → padam cache peranti & putuskan realtime */
 (function(){const A=window.KHATAM_AUTH;if(!A||!A.logout)return;const lo=A.logout;A.logout=function(){try{if(RTC.ch&&SB.c)SB.c.removeChannel(RTC.ch)}catch(e){}RTC.ch=null;rtCacheClear();return lo.apply(this,arguments)}})();
+
+/* ===== Nombor versi sistem (ditukar setiap kali dikemas kini) — untuk semak sama ada versi terbaru dah di-upload ===== */
+window.KIMS_VER='2026.12.24-01';
+(function(){const put=()=>{try{
+  const u=document.querySelector('.kv2-user');if(u&&!document.getElementById('kimsVer')){const d=document.createElement('div');d.id='kimsVer';d.className='kims-ver';d.title='System version';d.textContent='Version '+KIMS_VER;u.parentNode.insertBefore(d,u.nextSibling)}
+  const f=document.querySelector('.lg-foot');if(f&&!document.getElementById('kimsVerLg')){const d=document.createElement('div');d.id='kimsVerLg';d.className='kims-ver lg';d.textContent='Version '+KIMS_VER;f.parentNode.insertBefore(d,f.nextSibling)}
+ }catch(e){}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();setTimeout(put,1500)})();
 </script>
 </body>
 </html>
