@@ -12707,10 +12707,10 @@ function pmTrolleys(){const list=rollcages.slice().sort((a,b)=>String(a.name).lo
   kv2OpenDrawer('Trolley / Roll Cage Allocation',`<div class="mk-go-dw"><p class="mk-go-note">${list.length} registered · ${n} In Use · ${list.length-n} Available. A trolley is <b>released automatically</b> as soon as packing is completed. The supervisor can still release one manually.</p><table class="mk-go-t xs"><thead><tr><th>Trolley</th><th>Status</th><th>Used by STO</th><th>Action</th></tr></thead><tbody>${list.map(rc=>{const u=rollcageInUseByDetail(rc.name,'');
     return `<tr><td><b>${esc(rc.name)}</b></td><td>${u?'<span class="mk-pb-al red">In Use</span>':'<span class="mk-pb-chip green"><i></i>Available</span>'}</td><td>${u?esc(u.orderNumber)+'<small>'+esc(u.source)+'</small>':'-'}${!u&&rc.lastReleasedAt?'<small>Released by '+esc(rc.lastReleasedBy||'')+'</small>':''}</td><td>${u&&rc.outboundHold?`<button type="button" class="mk-go-ab" onclick="pmRelease('${jsq(rc.name)}')">Release</button>`:u?'<small>Frees automatically</small>':''}</td></tr>`}).join('')}</tbody></table></div>`,KV2_FOOT_CLOSE)}
 function pmRelease(n){const rc=rollcages.find(x=>x.name===n);if(!rc||!rc.outboundHold)return pmTrolleys();const r=records.find(x=>x.orderNumber===rc.outboundHold.orderNumber);if(r&&['Packing','Picking','Active'].includes(r.progress||'Active'))return kv2Toast(`STO ${r.orderNumber} is still at ${r.progress}. Release the trolley only after packing is done and it is back.`);
-  if(!confirm(`Release trolley "${n}"?\n\nConfirm that it has been RETURNED and is EMPTY.`))return;delete rc.outboundHold;rc.lastReleasedAt=new Date().toISOString();rc.lastReleasedBy=pmWho();pmTrolleys();pmRender()}
+  if(!confirm(`Release trolley "${n}"?\n\nConfirm that it has been RETURNED and is EMPTY.`))return;delete rc.outboundHold;rc.lastReleasedAt=new Date().toISOString();rc.lastReleasedBy=pmWho();try{saveRollcages()}catch(e){}pmTrolleys();pmRender()}
 function pmManage(){kv2OpenDrawer('Manage Teams',`<div class="mk-go-dw"><p class="mk-go-note">Teams are your Packing Stations. The supervisor activates or deactivates a team (Station A / B use the same Active / Inactive as Daily Target &amp; Performance).</p><table class="mk-go-t xs"><thead><tr><th>Team</th><th>Status</th><th>Members</th><th class="r">Workload</th><th>Set</th></tr></thead><tbody>${packingStations.map(s=>{const a=isStationOnShift(s);
   return `<tr><td><span class="mk-pm-tm" style="--c:${pmColor(s.name)}">${esc(pmTn(s.name))}</span></td><td>${a?'<span class="mk-pb-chip green"><i></i>Active</span>':'<span class="mk-pb-al amber">Inactive</span>'}</td><td>${esc((s.manpower||[]).join(', ')||'-')}</td><td class="r">${formatQty(pmWorkload(s.name))}</td><td class="nw"><button type="button" class="mk-go-ab${a?' p':''}" onclick="pmSetTeam('${jsq(s.name)}','on')">Activate</button><button type="button" class="mk-go-ab${a?'':' p'}" onclick="pmSetTeam('${jsq(s.name)}','off')">Deactivate</button></td></tr>`}).join('')}</tbody></table></div>`,KV2_FOOT_CLOSE)}
-function pmSetTeam(n,m){const s=packingStations.find(x=>x.name===n);if(!s)return;s.status=m;pmManage();pmRender();kv2Toast(pmTn(n)+': '+(m==='on'?'activated':'deactivated'))}
+function pmSetTeam(n,m){const s=packingStations.find(x=>x.name===n);if(!s)return;s.status=m;try{savePackStations()}catch(e){}pmManage();pmRender();kv2Toast(pmTn(n)+': '+(m==='on'?'activated':'deactivated'))}
 function pmSummary(){const d=PM_TODAY(),ready=records.filter(r=>r.progress==='Packing'&&!r.packingStation);
   kv2OpenDrawer('Packing Summary — '+formatDateLabel(d),`<div class="mk-go-dw"><table class="mk-go-t xs"><thead><tr><th>Team</th><th class="r">STO packed today</th><th class="r">Pcs packed today</th><th class="r">STO in packing</th><th class="r">Pcs remaining</th></tr></thead><tbody>${packingStations.map(s=>{const dn=records.filter(r=>r.packingStation===s.name&&r.packingCompletedDate===d&&(r.progress==='Packed'||r.progress==='Shipped')),ac=records.filter(r=>r.progress==='Packing'&&r.packingStation===s.name);
     return `<tr><td><span class="mk-pm-tm" style="--c:${pmColor(s.name)}">${esc(pmTn(s.name))}</span></td><td class="r">${dn.length}</td><td class="r">${formatQty(dn.reduce((a,r)=>a+pmQty(r),0))}</td><td class="r">${ac.length}</td><td class="r">${formatQty(ac.reduce((a,r)=>a+pmQty(r),0))}</td></tr>`}).join('')}</tbody></table><p class="mk-go-note" style="margin-top:10px">Ready to Pack (no team yet): <b>${ready.length} STO / ${formatQty(ready.reduce((a,r)=>a+pmQty(r),0))} pcs</b></p></div>`,KV2_FOOT_CLOSE)}
@@ -15554,7 +15554,7 @@ window.addEventListener('load',()=>{let v=null;try{v=JSON.parse(sessionStorage.g
 (function(){const A=window.KHATAM_AUTH;if(!A||!A.logout)return;const lo=A.logout;A.logout=function(){try{if(RTC.ch&&SB.c)SB.c.removeChannel(RTC.ch)}catch(e){}RTC.ch=null;rtCacheClear();return lo.apply(this,arguments)}})();
 
 /* ===== Nombor versi sistem (ditukar setiap kali dikemas kini) — untuk semak sama ada versi terbaru dah di-upload ===== */
-window.KIMS_VER='2026.12.24-05';
+window.KIMS_VER='2026.12.24-06';
 (function(){const put=()=>{try{
   const u=document.querySelector('.kv2-user');if(u&&!document.getElementById('kimsVer')){const d=document.createElement('div');d.id='kimsVer';d.className='kims-ver';d.title='System version';d.textContent='Version '+KIMS_VER;u.parentNode.insertBefore(d,u.nextSibling)}
   const f=document.querySelector('.lg-foot');if(f&&!document.getElementById('kimsVerLg')){const d=document.createElement('div');d.id='kimsVerLg';d.className='kims-ver lg';d.textContent='Version '+KIMS_VER;f.parentNode.insertBefore(d,f.nextSibling)}
@@ -15582,6 +15582,22 @@ function kimsDiag(){const ago=t=>t?Math.round((Date.now()-t)/1000)+'s ago':'—'
   let b=document.getElementById('kimsDiag');if(!b){b=document.createElement('div');b.id='kimsDiag';document.body.appendChild(b)}
   b.innerHTML=`<div class="kd-c"><b>Connection status</b>${L.map(([k,v])=>`<div><span>${k}</span><em>${esc(String(v))}</em></div>`).join('')}<div class="kd-b"><button type="button" onclick="rtPoll().then(()=>{rtApply(true);kimsDiag()})">Check now</button><button type="button" class="gh" onclick="document.getElementById('kimsDiag').remove()">Close</button></div></div>`}
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#kimsVer,#kimsVerLg'))kimsDiag()});
+
+/* =====================================================================
+   SIMPANAN YANG DAHULU HANYA "PREVIEW" (tidak disimpan langsung) — kini disimpan & disegerakkan ke semua peranti:
+   • Inbound STO (STO From Boutique)   → kv2__inb_records
+   • Trolley / rollcage hold            → kv2__rollcages
+   • Packing Stations (Active/Inactive) → kv2__pack_stations
+   • SLA / jadual butik                 → kv2__sla
+   ===================================================================== */
+saveInboundRecords=function(){try{kvsPut('kv2__inb_records',JSON.stringify(inboundRecords||[]))}catch(e){}};
+saveRollcages=function(){try{kvsPut('kv2__rollcages',JSON.stringify((rollcages||[]).map(r=>({name:r.name,outboundHold:r.outboundHold||null,lastReleasedAt:r.lastReleasedAt||null,lastReleasedBy:r.lastReleasedBy||null}))))}catch(e){}};
+saveSla=function(){try{kvsPut('kv2__sla',JSON.stringify(sla||{}))}catch(e){}};
+function savePackStations(){try{kvsPut('kv2__pack_stations',JSON.stringify((packingStations||[]).map(s=>({name:s.name,status:s.status||'on',manpower:s.manpower||[]}))))}catch(e){}}
+kvsReady.then(()=>{try{const v=KVS.mem['kv2__inb_records'];if(v){const a=JSON.parse(v);if(Array.isArray(a))inboundRecords=a}}catch(e){}});
+kvsReady.then(()=>{try{const v=KVS.mem['kv2__rollcages'];if(v){const a=JSON.parse(v);if(Array.isArray(a))a.forEach(x=>{let rc=rollcages.find(r=>r.name===x.name);if(!rc){rc={name:x.name};rollcages.push(rc)}if(x.outboundHold)rc.outboundHold=x.outboundHold;else delete rc.outboundHold;rc.lastReleasedAt=x.lastReleasedAt||undefined;rc.lastReleasedBy=x.lastReleasedBy||undefined})}}catch(e){}});
+kvsReady.then(()=>{try{const v=KVS.mem['kv2__pack_stations'];if(v){const a=JSON.parse(v);if(Array.isArray(a))a.forEach(x=>{const st=packingStations.find(s=>s.name===x.name);if(st){st.status=x.status||'on';if(Array.isArray(x.manpower))st.manpower=x.manpower}})}}catch(e){}});
+kvsReady.then(()=>{try{const v=KVS.mem['kv2__sla'];if(v){const o=JSON.parse(v);if(o&&typeof o==='object'){Object.keys(sla).forEach(k=>delete sla[k]);Object.assign(sla,o)}}}catch(e){}});
 </script>
 </body>
 </html>
