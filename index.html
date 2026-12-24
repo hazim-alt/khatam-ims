@@ -7394,6 +7394,14 @@ html[data-theme="light"] .rc2-nv{background:#fff;color:#8a6414}
 /* baris minggu yang ada banyak release jadi lebih tinggi; baris lain mengecil — tiada nama terpotong */
 @media (min-width:761px){.rc2-g{grid-template-rows:repeat(var(--rows,5),auto)!important;align-content:stretch}.rc2-c{overflow:visible}}
 .rc2-c.n3 .rc2-e{padding:2px 7px}
+
+/* aplikasi ikut tinggi tetingkap sebenar; footer sidebar (nama + Log out + versi) sentiasa kelihatan */
+html,body{height:100%;overflow:hidden}
+.kv2-app,.kv2-app>.kv2-main,.kv2-sidebar{height:var(--app-h,100dvh)!important;max-height:var(--app-h,100dvh)}
+.kv2-sidebar{display:flex!important;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0)}
+.kv2-sidebar .kv2-nav,.kv2-sidebar nav{flex:1 1 auto;min-height:0;overflow-y:auto}
+.kv2-sidebar .kv2-user,.kv2-sidebar .kims-ver{flex:none}
+.kv2-sidebar .kims-ver{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -15626,7 +15634,7 @@ window.addEventListener('load',()=>{let v=null;try{v=JSON.parse(sessionStorage.g
 (function(){const A=window.KHATAM_AUTH;if(!A||!A.logout)return;const lo=A.logout;A.logout=function(){try{if(RTC.ch&&SB.c)SB.c.removeChannel(RTC.ch)}catch(e){}RTC.ch=null;rtCacheClear();return lo.apply(this,arguments)}})();
 
 /* ===== Nombor versi sistem (ditukar setiap kali dikemas kini) — untuk semak sama ada versi terbaru dah di-upload ===== */
-window.KIMS_VER='2026.12.24-15';
+window.KIMS_VER='2026.12.24-16';
 (function(){const put=()=>{try{
   const u=document.querySelector('.kv2-user');if(u&&!document.getElementById('kimsVer')){const d=document.createElement('div');d.id='kimsVer';d.className='kims-ver';d.title='System version';d.textContent='Version '+KIMS_VER;u.parentNode.insertBefore(d,u.nextSibling)}
   const f=document.querySelector('.lg-foot');if(f&&!document.getElementById('kimsVerLg')){const d=document.createElement('div');d.id='kimsVerLg';d.className='kims-ver lg';d.textContent='Version '+KIMS_VER;f.parentNode.insertBefore(d,f.nextSibling)}
@@ -15748,6 +15756,11 @@ dbStyle=(function(o){return function(r,relIso){const res=o.apply(this,arguments)
     res.restock=info;res.score=1;res.done=true}catch(e){}return res}})(dbStyle);
 /* Release Calendar perlukan data Garment Order (untuk tarikh order setiap batch) */
 initRc2=(function(o){return function(){try{const L=gslRead().got||{};if((L.fg||L.merch)&&GOT_SRC.st==='sample'){GOT_SRC.st='loading';gotLines.splice(0,gotLines.length);gotLoad().then(()=>{DB_GOT_C.t=0;OPS_MC={};rc2Render()})}}catch(e){}return o.apply(this,arguments)}})(initRc2);
+
+/* ===== Tinggi aplikasi = tinggi tetingkap SEBENAR (tablet / app yang di-install): elak bahagian bawah terpotong ===== */
+(function(){const set=()=>{try{const vv=window.visualViewport,h=Math.round(Math.min(window.innerHeight,vv?vv.height+(vv.offsetTop||0):window.innerHeight,document.documentElement.clientHeight||window.innerHeight));document.documentElement.style.setProperty('--app-h',h+'px')}catch(e){}};
+  set();window.addEventListener('resize',set);window.addEventListener('orientationchange',()=>setTimeout(set,250));try{window.visualViewport&&window.visualViewport.addEventListener('resize',set)}catch(e){}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(set,100)});setTimeout(set,800)})();
 </script>
 </body>
 </html>
