@@ -13260,7 +13260,8 @@ function tmTripDoRows(){const t=tmTrips().find(x=>x.id===tmM.editId);if(!t)retur
 const tmSelectedDos=()=>tmM.view?tmTripDoRows():tmEligibleDos().filter(d=>!tmM.off.has(d.doNo));
 function tmDrawModal(){
   const m=tmM,edit=!!m.editId,tr=edit?tmTrips().find(x=>x.id===m.editId):null,ro=!!m.view,names=tmDriverNames();
-  const opt='<option value="">Select driver</option>'+names.map(n=>`<option value="${esc(n)}"${n===m.driver?' selected':''}>${esc(n)}</option>`).join('');
+  if(m.driver&&!names.some(n=>tmLc(n)===tmLc(m.driver)))names.push(m.driver);
+  const opt='<option value="">'+(names.length?'Select driver':'No driver registered — add in Staff Directory (Role: Driver)')+'</option>'+names.map(n=>`<option value="${esc(n)}"${n===m.driver?' selected':''}>${esc(n)}</option>`).join('');
   $id('ctModalBox').innerHTML=`<div class="ctm-top"><div class="ttl"><img src="${MK_IMG.tm_hd}" alt=""><div><h3>${ro?'Trip Details':(edit?'Edit Trip':'Create New Trip')}</h3><div class="sub">${edit&&tr?esc(fleetTripNumberOf(tr))+' · ':''}${ro?tmPill((TM_ST[m.status]||{}).cls||'grey',esc((TM_ST[m.status]||{}).label||m.status)):'Trip Details'}</div></div></div>
       <div class="tr"><input type="date" id="ctDate" value="${esc(m.date)}"${ro?' disabled':''}><button type="button" class="mk-pm-btn sm" id="ctX" aria-label="Close">✕</button></div></div>
     <div class="ctn-grid"><div class="ctn-card"><div class="ctn-h"><span class="no">1</span>Driver &amp; Vehicle</div>
@@ -15634,7 +15635,7 @@ window.addEventListener('load',()=>{let v=null;try{v=JSON.parse(sessionStorage.g
 (function(){const A=window.KHATAM_AUTH;if(!A||!A.logout)return;const lo=A.logout;A.logout=function(){try{if(RTC.ch&&SB.c)SB.c.removeChannel(RTC.ch)}catch(e){}RTC.ch=null;rtCacheClear();return lo.apply(this,arguments)}})();
 
 /* ===== Nombor versi sistem (ditukar setiap kali dikemas kini) — untuk semak sama ada versi terbaru dah di-upload ===== */
-window.KIMS_VER='2026.12.24-16';
+window.KIMS_VER='2026.12.24-17';
 (function(){const put=()=>{try{
   const u=document.querySelector('.kv2-user');if(u&&!document.getElementById('kimsVer')){const d=document.createElement('div');d.id='kimsVer';d.className='kims-ver';d.title='System version';d.textContent='Version '+KIMS_VER;u.parentNode.insertBefore(d,u.nextSibling)}
   const f=document.querySelector('.lg-foot');if(f&&!document.getElementById('kimsVerLg')){const d=document.createElement('div');d.id='kimsVerLg';d.className='kims-ver lg';d.textContent='Version '+KIMS_VER;f.parentNode.insertBefore(d,f.nextSibling)}
@@ -15761,6 +15762,16 @@ initRc2=(function(o){return function(){try{const L=gslRead().got||{};if((L.fg||L
 (function(){const set=()=>{try{const vv=window.visualViewport,h=Math.round(Math.min(window.innerHeight,vv?vv.height+(vv.offsetTop||0):window.innerHeight,document.documentElement.clientHeight||window.innerHeight));document.documentElement.style.setProperty('--app-h',h+'px')}catch(e){}};
   set();window.addEventListener('resize',set);window.addEventListener('orientationchange',()=>setTimeout(set,250));try{window.visualViewport&&window.visualViewport.addEventListener('resize',set)}catch(e){}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(set,100)});setTimeout(set,800)})();
+
+/* ===== Driver Fleet = staff dalam Staff Directory (Team Management) yang Role / Department mengandungi
+   "Driver" (termasuk Assistant Driver / Driver Assistant), atau Department "Fleet". Hanya staff Active.
+   Daftar driver baharu: Team Management → Staff Directory → Add Staff → Role: Driver. Disegerakkan ke semua peranti. ===== */
+function fleetSyncDrivers(){try{const L=(staffRoster||[]).filter(s=>s&&s.active!==false&&String(s.name||'').trim()&&/driver|pemandu|fleet|kelindan/i.test((s.role||'')+' '+(s.department||'')))
+    .map((s,i)=>({id:'D-'+(s.id||i),driverName:String(s.name).trim(),driverPhone:s.contact||s.phone||'',role:s.role||''}));fleetDrivers.splice(0,fleetDrivers.length,...L)}catch(e){}}
+fleetSyncDrivers();
+kvsReady.then(()=>{try{fleetSyncDrivers()}catch(e){}const st=KVS.mem[MP_IDB];return st});
+mpSave=(function(o){return function(){const r=o.apply(this,arguments);fleetSyncDrivers();return r}})(mpSave);
+tmOpenModal=(function(o){return function(){fleetSyncDrivers();return o.apply(this,arguments)}})(tmOpenModal);
 </script>
 </body>
 </html>
