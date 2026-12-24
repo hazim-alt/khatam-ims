@@ -15312,10 +15312,11 @@ function syncRows(k,v){const s=syncShape(v),R=new Map();
 async function syncFlush(k){const v=SYNC.q[k];delete SYNC.q[k];if(v===undefined||!SB.c)return;const R=syncRows(k,v),old=SYNC.snap[k]||new Map(),up=[],del=[];
   R.forEach((r,id)=>{const j=JSON.stringify(r.data);if(old.get(id)!==j)up.push({coll:k,id,data:r.data,ord:r.ord})});old.forEach((j,id)=>{if(!R.has(id))del.push(id)});
   if(!up.length&&!del.length)return;SYNC.busy++;syncBadge();
+  {const now=Date.now(),M=(window.RTC_MINE=window.RTC_MINE||new Map());up.forEach(r=>M.set(k+'\u0001'+r.id,[JSON.stringify(r.data),now]));del.forEach(id=>M.set(k+'\u0001'+id,['__del',now]));const m0=new Map();R.forEach((r,id)=>m0.set(id,JSON.stringify(r.data)));SYNC.snap[k]=m0}
   try{for(let i=0;i<up.length;i+=500){const {error}=await SB.c.from('kims_store').upsert(up.slice(i,i+500),{onConflict:'coll,id'});if(error)throw error}
     for(let i=0;i<del.length;i+=200){const {error}=await SB.c.from('kims_store').delete().eq('coll',k).in('id',del.slice(i,i+200));if(error)throw error}
     const m=new Map();R.forEach((r,id)=>m.set(id,JSON.stringify(r.data)));SYNC.snap[k]=m;SYNC.err=''}
-  catch(e){SYNC.err=e.message||String(e);kv2Toast('Database save failed ('+k.replace('kv2__','')+'): '+SYNC.err)}finally{SYNC.busy--;syncBadge()}}
+  catch(e){SYNC.snap[k]=old;SYNC.err=e.message||String(e);kv2Toast('Database save failed ('+k.replace('kv2__','')+'): '+SYNC.err)}finally{SYNC.busy--;syncBadge()}}
 /* dipanggil oleh kvsPut(): true = ditangani (database), jangan tulis ke IndexedDB tempatan */
 window.sbSyncPut=function(k,v){if(!SYNC.on||!syncKey(k))return false;SYNC.q[k]=v;clearTimeout(SYNC.t[k]);SYNC.t[k]=setTimeout(()=>syncFlush(k),700);return true};
 function syncBadge(){const c=document.getElementById('kimsDbChip');if(c)c.classList.toggle('busy',SYNC.busy>0)}
@@ -15441,7 +15442,9 @@ try{MK_IMG.ref_box='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJQAAACkCAYAAA
         bar(`<b>New version available</b><span>Updating in ${n}s…</span><button type="button" onclick="kimsReload('Updating to the new version…')">Update now</button><button type="button" class="gh" onclick="kimsUpdLater()">Later</button>`);if(n--<=0){clearInterval(tm);kimsReload('Updating to the new version…')}};
       tick();tm=setInterval(tick,1000)};
     window.kimsUpdLater=()=>{clearInterval(tm);const b=document.getElementById('kimsUpd');if(b)b.style.display='none';shown=false;setTimeout(()=>{if(base!==null)check()},10*60*1000)};
-    const check=async()=>{if(shown||document.hidden)return;const v=await sig();if(!v)return;if(base===null){base=v;return}if(v!==base)found()};
+    let cand=null;const check=async()=>{if(shown||document.hidden)return;const v=await sig();if(!v)return;if(base===null){base=v;return}if(v===base){cand=null;return}
+      if(cand!==v){cand=v;setTimeout(check,20000);return}
+      let last=0;try{last=+sessionStorage.getItem('kimsVerReload')||0}catch(e){}if(Date.now()-last<600000)return;try{sessionStorage.setItem('kimsVerReload',String(Date.now()))}catch(e){}found()};
     window.addEventListener('load',()=>setTimeout(check,4000));setInterval(check,120000);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});window.addEventListener('online',check);
     try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration&&navigator.serviceWorker.getRegistration().then(r=>{if(r)setInterval(()=>r.update().catch(()=>{}),600000)})}catch(e){}}
@@ -15495,6 +15498,8 @@ async function syncPullSmart(){const uid=SB.user&&SB.user.id,c=uid?await rtCache
 function rtStart(){try{if(!SB.c||!SYNC.on||RTC.ch)return;RTC.ch=SB.c.channel('kims-store-live').on('postgres_changes',{event:'*',schema:'public',table:'kims_store'},p=>{rtOn(p).catch(()=>{})})
     .subscribe(st=>{RTC.st=st;const c=document.getElementById('kimsDbChip');if(c)c.classList.toggle('live',st==='SUBSCRIBED');kdbg('realtime: '+st)})}catch(e){kdbg('realtime error: '+(e.message||e))}}
 async function rtOn(p){const ev=p.eventType||p.type,r=(ev==='DELETE'?p.old:p.new)||{},k=r.coll,id=r.id;if(!k||id==null||!syncKey(k))return;if(!RTC.c)return;
+  {const M=window.RTC_MINE,x=M&&M.get(k+'\u0001'+id);if(x&&Date.now()-x[1]<60000&&(ev==='DELETE'?x[0]==='__del':(r.data===undefined||JSON.stringify(r.data)===x[0])))return; /* gema perubahan sendiri */
+   if(M&&M.size>2000){const t=Date.now();M.forEach((v,kk)=>{if(t-v[1]>60000)M.delete(kk)})}}
   const m=RTC.c.rows[k]=RTC.c.rows[k]||{},snap=SYNC.snap[k]=SYNC.snap[k]||new Map();
   if(ev==='DELETE'){if(!(id in m))return;delete m[id];snap.delete(id)}
   else{let row=r;if(row.data===undefined){const {data}=await SB.c.from('kims_store').select('coll,id,data,ord,updated_at').eq('coll',k).eq('id',id).maybeSingle();if(!data)return;row=data}
@@ -15510,8 +15515,12 @@ function rtChip(on){let c=document.getElementById('kimsRtChip');if(!on){if(c)c.r
 function rtSchedule(){clearTimeout(RTC.ap);RTC.ap=setTimeout(()=>rtApply(false),2500)}
 async function rtApply(force){if(!RTC.dirty.size)return rtChip(false);if(document.hidden&&!force)return;
   const page=(typeof kv2Current!=='undefined'&&kv2Current)||location.hash.slice(1),auto=RT_AUTO.test(page)&&!RT_NOAUTO.test(page);
-  if(!force){if(!auto)return rtChip(true);if(rtBusy()||Date.now()-RTC.last<8000){clearTimeout(RTC.ap);RTC.ap=setTimeout(()=>rtApply(false),3000);return}}
+  if(!force){let H=[];try{H=JSON.parse(sessionStorage.getItem('kimsRtHist')||'[]').filter(t=>Date.now()-t<600000)}catch(e){}
+    if(H.length>=3)return rtChip(true); /* pemutus gelung */
+    {const w=Math.max(H.length?60000-(Date.now()-H[H.length-1]):0,20000-performance.now());if(w>0){clearTimeout(RTC.ap);RTC.ap=setTimeout(()=>rtApply(false),w+500);return}}
+    if(!auto)return rtChip(true);if(rtBusy()||Date.now()-RTC.last<8000){clearTimeout(RTC.ap);RTC.ap=setTimeout(()=>rtApply(false),3000);return}}
   try{const sc=[document.scrollingElement,document.querySelector('.kv2-content'),document.querySelector('.kv2-main')].map(e=>e?e.scrollTop:0);sessionStorage.setItem('kimsRtScroll',JSON.stringify({h:location.hash,sc}))}catch(e){}
+  if(!force){try{const H=JSON.parse(sessionStorage.getItem('kimsRtHist')||'[]').filter(t=>Date.now()-t<600000);H.push(Date.now());sessionStorage.setItem('kimsRtHist',JSON.stringify(H))}catch(e){}}
   clearTimeout(RTC.t);await rtCachePut();if(typeof kimsReload==='function')kimsReload('Updating data…');else location.reload()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RTC.dirty.size)rtSchedule()});
 /* pulihkan kedudukan skrol selepas kemas kini automatik */
@@ -15521,7 +15530,7 @@ window.addEventListener('load',()=>{let v=null;try{v=JSON.parse(sessionStorage.g
 (function(){const A=window.KHATAM_AUTH;if(!A||!A.logout)return;const lo=A.logout;A.logout=function(){try{if(RTC.ch&&SB.c)SB.c.removeChannel(RTC.ch)}catch(e){}RTC.ch=null;rtCacheClear();return lo.apply(this,arguments)}})();
 
 /* ===== Nombor versi sistem (ditukar setiap kali dikemas kini) — untuk semak sama ada versi terbaru dah di-upload ===== */
-window.KIMS_VER='2026.12.24-01';
+window.KIMS_VER='2026.12.24-02';
 (function(){const put=()=>{try{
   const u=document.querySelector('.kv2-user');if(u&&!document.getElementById('kimsVer')){const d=document.createElement('div');d.id='kimsVer';d.className='kims-ver';d.title='System version';d.textContent='Version '+KIMS_VER;u.parentNode.insertBefore(d,u.nextSibling)}
   const f=document.querySelector('.lg-foot');if(f&&!document.getElementById('kimsVerLg')){const d=document.createElement('div');d.id='kimsVerLg';d.className='kims-ver lg';d.textContent='Version '+KIMS_VER;f.parentNode.insertBefore(d,f.nextSibling)}
