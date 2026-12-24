@@ -11974,9 +11974,12 @@ async function mprUpRead(f){const out=$id('mprUpOut');out.innerHTML='<p class="m
 const MPR_MOV_MAP={'receiving':'recv','putaway':'put','picking':'pick','transferpicking':'pick','issuance':'pack'};
 function mprIsMov(h){const H=(h||[]).map(x=>String(x||'').trim().toLowerCase());return H.includes('transaction type')&&H.includes('transaction date')&&H.includes('qty')&&H.includes('transaction by')}
 function mprMovAgg(){return{n:0,agg:new Map(),q:{recv:0,put:0,pick:0,pack:0},skip:{},wh:'',cols:null}}
-function mprMovCols(h){const H=h.map(x=>String(x||'').trim().toLowerCase()),c=n=>H.indexOf(n);return{t:c('transaction type'),w:c('transaction warehouse'),q:c('qty'),b:c('transaction by'),d:c('transaction date')}}
+function mprMovCols(h){const H=h.map(x=>String(x||'').trim().toLowerCase()),c=n=>H.indexOf(n);return{t:c('transaction type'),w:c('transaction warehouse'),q:c('qty'),b:c('transaction by'),d:c('transaction date'),o:c('origin bin')}}
 function mprMovRow(S,r){const C=S.cols,g=i=>i>=0&&i<r.length?String(r[i]||'').trim():'';if(!r.length||!g(C.t))return;S.n++;
-  const wh=g(C.w);if(C.w>=0&&!/^khatam warehouse$/i.test(wh))return;const t=g(C.t).toLowerCase().replace(/\s+/g,''),k=MPR_MOV_MAP[t];
+  const wh=g(C.w);if(C.w>=0&&!/^khatam warehouse$/i.test(wh))return;
+  /* abaikan pergerakan dari 'Khatam Warehouse Non RFID Bin' (bukan kerja sebenar — tidak dikira dalam produktiviti) */
+  if(C.o>=0&&/^khatam warehouse non rfid bin$/i.test(g(C.o).replace(/\s+/g,' '))){const qx=Math.abs(parseFloat(g(C.q).replace(/,/g,''))||0);S.exNr=(S.exNr||0)+qx;S.exNrN=(S.exNrN||0)+1;return}
+  const t=g(C.t).toLowerCase().replace(/\s+/g,''),k=MPR_MOV_MAP[t];
   const q=Math.abs(parseFloat(g(C.q).replace(/,/g,''))||0);if(!k){if(q)S.skip[g(C.t)]=(S.skip[g(C.t)]||0)+q;return}
   const ds=g(C.d),d=/^\d{4}-\d{2}-\d{2}/.test(ds)?ds.slice(0,10):mprUsDate(ds);if(!d||!q)return;const u=g(C.b)||'(unknown)',key=d+'|'+k+'|'+u;S.agg.set(key,(S.agg.get(key)||0)+q);S.q[k]+=q}
 async function mprMovCsv(file,prog){const S=mprMovAgg(),CH=4<<20,dec=new TextDecoder('utf-8');let off=0,rest='',first=true;
@@ -11986,12 +11989,12 @@ async function mprMovCsv(file,prog){const S=mprMovAgg(),CH=4<<20,dec=new TextDec
   if(rest&&S.cols)mprMovRow(S,mprCsvLine(rest));return S}
 function mprMovAoa(aoa){for(let i=0;i<Math.min(10,aoa.length);i++){if(mprIsMov(aoa[i]||[])){const S=mprMovAgg();S.cols=mprMovCols(aoa[i]);aoa.slice(i+1).forEach(r=>{if(r&&r.length)mprMovRow(S,r.map(v=>v==null?'':String(v)))});return S}}return null}
 function mprMovToNew(S,fname){const rows=[];S.agg.forEach((q,k)=>{const [d,kk,u]=k.split('|');rows.push({d,name:u,k:kk,team:'',shift:'',out:q,tgt:null})});
-  return{file:fname,rows,kind:'mov',keys:['recv','put','pick','pack'].filter(k=>S.q[k]>0),n:S.n,q:S.q,skip:S.skip}}
+  return{file:fname,rows,kind:'mov',keys:['recv','put','pick','pack'].filter(k=>S.q[k]>0),n:S.n,q:S.q,skip:S.skip,exNr:S.exNr||0,exNrN:S.exNrN||0}}
 function mprMovPreview(){const out=$id('mprUpOut'),N=MPR_NEW,by={};N.rows.forEach(r=>{const x=by[r.d]=by[r.d]||{recv:0,put:0,pick:0,pack:0,u:{recv:new Set(),put:new Set(),pick:new Set(),pack:new Set()}};x[r.k]+=r.out;x.u[r.k].add(r.name)});const ds=Object.keys(by).sort();
   const sk=Object.entries(N.skip||{}).sort((a,b)=>b[1]-a[1]);
   out.innerHTML=`<div class="mpr-prev"><p><b>Inventory Movement Transaction</b> — ${mprN(N.n)} rows read · ${ds.length} day(s) (${esc(ds[0]||'')} → ${esc(ds[ds.length-1]||'')}). <b>Khatam Warehouse</b> only.<br>Receiving = <b>Receiving</b> · Put Away = <b>Putaway</b> · Picking = <b>Picking</b> + <b>TransferPicking</b> · Packing = <b>Issuance</b> — by <b>Qty</b>, <b>Transaction Date</b> &amp; <b>Transaction By</b>.</p>
     <table class="avs-t"><thead><tr><th>Date</th><th class="r">Receiving</th><th class="r">Put Away</th><th class="r">Picking</th><th class="r">Packing</th></tr></thead><tbody>${ds.slice(-10).reverse().map(d=>`<tr><td>${esc(d)}</td>${['recv','put','pick','pack'].map(k=>`<td class="r">${mprN(by[d][k])}<small style="display:block;opacity:.65">${by[d].u[k].size} user</small></td>`).join('')}</tr>`).join('')}</tbody></table>
-    ${sk.length?`<p class="mk-go-note">Not counted (other types): ${sk.map(([t,q])=>`${esc(t)} ${mprN(q)}`).join(' · ')}</p>`:''}<p class="mk-go-note">Save replaces Receiving / Put Away / Picking / Packing only for the dates in this file.</p></div>`;$id('mprUpGo').disabled=!ds.length}
+    ${N.exNrN?`<p class="mk-go-note">Excluded <b>Origin Bin = Khatam Warehouse Non RFID Bin</b>: ${mprN(N.exNrN)} row(s) · ${mprN(N.exNr)} pcs.</p>`:''}${sk.length?`<p class="mk-go-note">Not counted (other types): ${sk.map(([t,q])=>`${esc(t)} ${mprN(q)}`).join(' · ')}</p>`:''}<p class="mk-go-note">Save replaces Receiving / Put Away / Picking / Packing only for the dates in this file.</p></div>`;$id('mprUpGo').disabled=!ds.length}
 function mprRecvPreview(){const out=$id('mprUpOut'),N=MPR_NEW,by={};N.rows.forEach(r=>{const x=by[r.d]=by[r.d]||{recv:0,put:0,su:new Set(),pu:new Set()};x[r.k]+=r.out;(r.k==='recv'?x.su:x.pu).add(r.name)});const ds=Object.keys(by).sort();
   out.innerHTML=`<div class="mpr-prev"><p><b>Receiving Report</b> — ${mprN(N.n)} rows (serial) read · ${ds.length} day(s) (${esc(ds[0]||'')} → ${esc(ds[ds.length-1]||'')}).<br>Only <b>Quantity Received</b> &amp; <b>Put Away</b> are taken, by <b>Received By</b> / <b>Putaway By</b>.</p>
     <table class="avs-t"><thead><tr><th>Date</th><th class="r">Receiving (pcs)</th><th class="r">Staff</th><th class="r">Put Away (pcs)</th><th class="r">Staff</th></tr></thead><tbody>${ds.slice(-10).reverse().map(d=>`<tr><td>${esc(d)}</td><td class="r">${mprN(by[d].recv)}</td><td class="r">${by[d].su.size}</td><td class="r">${mprN(by[d].put)}</td><td class="r">${by[d].pu.size}</td></tr>`).join('')}</tbody></table>${ds.length>10?`<p class="mk-go-note">… and ${ds.length-10} more day(s).</p>`:''}</div>`;$id('mprUpGo').disabled=false}
@@ -15623,7 +15626,7 @@ window.addEventListener('load',()=>{let v=null;try{v=JSON.parse(sessionStorage.g
 (function(){const A=window.KHATAM_AUTH;if(!A||!A.logout)return;const lo=A.logout;A.logout=function(){try{if(RTC.ch&&SB.c)SB.c.removeChannel(RTC.ch)}catch(e){}RTC.ch=null;rtCacheClear();return lo.apply(this,arguments)}})();
 
 /* ===== Nombor versi sistem (ditukar setiap kali dikemas kini) — untuk semak sama ada versi terbaru dah di-upload ===== */
-window.KIMS_VER='2026.12.24-14';
+window.KIMS_VER='2026.12.24-15';
 (function(){const put=()=>{try{
   const u=document.querySelector('.kv2-user');if(u&&!document.getElementById('kimsVer')){const d=document.createElement('div');d.id='kimsVer';d.className='kims-ver';d.title='System version';d.textContent='Version '+KIMS_VER;u.parentNode.insertBefore(d,u.nextSibling)}
   const f=document.querySelector('.lg-foot');if(f&&!document.getElementById('kimsVerLg')){const d=document.createElement('div');d.id='kimsVerLg';d.className='kims-ver lg';d.textContent='Version '+KIMS_VER;f.parentNode.insertBefore(d,f.nextSibling)}
