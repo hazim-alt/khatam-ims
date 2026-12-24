@@ -15311,7 +15311,7 @@ aaRender=(function(o){return function(){const r=o.apply(this,arguments);if(sbAaM
      • setiap simpanan modul dihantar ke database (rekod yang berubah sahaja)
      • data preview tempatan dalam pelayar TIDAK diganti (kekal untuk mod preview)
    ===================================================================== */
-const SYNC_SKIP=new Set(['kv2__aa_users','kv2__avs_col_order','kv2__bcx_new','kv2__bcx_seen','kv2__notifs']);
+const SYNC_SKIP=new Set(['kv2__aa_users','kv2__avs_col_order','kv2__bcx_new','kv2__bcx_seen','kv2__notifs','kv2__stage_seen']); /* stage_seen = status 'dah dilihat' setiap peranti — tak dikongsi */
 const SYNC={on:false,local:{},snap:{},meta:{},q:{},t:{},n:0,err:'',pulled:0,busy:0};
 const syncKey=k=>typeof k==='string'&&k.startsWith('kv2__')&&!SYNC_SKIP.has(k);
 function syncShape(v){let o;try{o=JSON.parse(v)}catch(e){return{mode:'doc',raw:true}}
@@ -15330,7 +15330,7 @@ async function syncFlush(k){const v=SYNC.q[k];delete SYNC.q[k];if(v===undefined|
     const m=new Map();R.forEach((r,id)=>m.set(id,JSON.stringify(r.data)));SYNC.snap[k]=m;SYNC.err=''}
   catch(e){SYNC.snap[k]=old;SYNC.err=e.message||String(e);kv2Toast('Database save failed ('+k.replace('kv2__','')+'): '+SYNC.err)}finally{SYNC.busy--;syncBadge()}}
 /* dipanggil oleh kvsPut(): true = ditangani (database), jangan tulis ke IndexedDB tempatan */
-window.sbSyncPut=function(k,v){if(!SYNC.on||!syncKey(k))return false;SYNC.q[k]=v;clearTimeout(SYNC.t[k]);SYNC.t[k]=setTimeout(()=>syncFlush(k),700);return true};
+window.sbSyncPut=function(k,v){if(!SYNC.on||!syncKey(k))return false;if(SYNC.muteUntil&&Date.now()<SYNC.muteUntil)return true; /* data dari peranti lain — jangan hantar balik */SYNC.q[k]=v;clearTimeout(SYNC.t[k]);SYNC.t[k]=setTimeout(()=>syncFlush(k),700);return true};
 function syncBadge(){const c=document.getElementById('kimsDbChip');if(c)c.classList.toggle('busy',SYNC.busy>0)}
 async function syncPullAll(){const rows=[];for(let from=0;;from+=1000){const {data,error}=await SB.c.from('kims_store').select('coll,id,data,ord').order('coll').order('id').range(from,from+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
   const by={};rows.forEach(r=>{(by[r.coll]=by[r.coll]||[]).push(r)});return by}
@@ -15528,22 +15528,23 @@ async function rtOn(p){RTC.evN=(RTC.evN||0)+1;RTC.evAt=Date.now();const ev=p.eve
 ['pointerdown','keydown','touchstart','wheel','input'].forEach(e=>document.addEventListener(e,()=>{RTC.last=Date.now()},{passive:true,capture:true}));
 const RT_AUTO=/dash|overview|summary|board|progress|today|monitor|tracking|calendar|arriving|report/i,RT_NOAUTO=/fleet-board|dispatch/i;
 function rtBusy(){const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!!document.querySelector('.kv2-modal.open,.modal.show,.avs-modal.open,[role="dialog"]:not([hidden])')||SYNC.busy>0||Object.keys(SYNC.q).length>0}
-function rtChip(on){let c=document.getElementById('kimsRtChip');if(!on){if(c)c.remove();return}if(c)return;c=document.createElement('button');c.type='button';c.id='kimsRtChip';c.innerHTML='<i></i>New data — tap to update';c.onclick=()=>{const a=document.activeElement;if(a&&a.blur)a.blur();rtHot()};document.body.appendChild(c)}
+function rtChip(on){let c=document.getElementById('kimsRtChip');if(!on){if(c)c.remove();return}if(c)return;c=document.createElement('button');c.type='button';c.id='kimsRtChip';c.innerHTML='<i></i>New data — tap to update';c.onclick=()=>{const a=document.activeElement;if(a&&a.blur)a.blur();rtHot(true)};document.body.appendChild(c)}
 function rtSchedule(){clearTimeout(RTC.ap);RTC.ap=setTimeout(()=>rtApply(false),2500)}
 /* kunci data yang dibaca oleh setiap pemuat modul */
 const RT_KEYS=new WeakMap();
 function rtKeys(f){if(RT_KEYS.has(f))return RT_KEYS.get(f);const ks=[];try{const src=f.toString(),re=/KVS\.mem\[\s*([A-Za-z_$][\w$]*|'[^']+'|"[^"]+")\s*\]/g;let m;while((m=re.exec(src))){let k=m[1];if(/^['"]/.test(k))k=k.slice(1,-1);else{try{k=(0,eval)(k)}catch(e){k=null}}if(typeof k==='string'&&!ks.includes(k))ks.push(k)}}catch(e){}RT_KEYS.set(f,ks);return ks}
-function rtHot(){const D=new Set(RTC.dirty);RTC.dirty.clear();rtChip(false);let n=0;
+function rtHot(force){const D=new Set(RTC.dirty);RTC.dirty.clear();rtChip(false);if(!D.size&&!force)return;let n=0;RTC.hotAt=Date.now();SYNC.muteUntil=Date.now()+2500;
   (window.KVS_LOADERS||[]).forEach(f=>{const ks=rtKeys(f);if(ks.length&&ks.some(k=>D.has(k))){try{f(true);n++}catch(e){}}});
   /* lukis semula halaman semasa dengan data baharu, kekalkan kedudukan skrol */
   try{const els=[document.scrollingElement,document.querySelector('.kv2-content'),document.querySelector('.kv2-main')],sc=els.map(e=>e?e.scrollTop:0);
     if(typeof kv2Current!=='undefined'&&kv2Current&&typeof kv2Go==='function'){if(kv2Current==='ops-dash'&&typeof opsRender==='function')opsRender();else kv2Go(kv2Current)}
-    requestAnimationFrame(()=>els.forEach((e,i)=>{if(e&&sc[i])e.scrollTop=sc[i]}))}catch(e){}
+    const back=()=>els.forEach((e,i)=>{if(e&&sc[i]&&Math.abs(e.scrollTop-sc[i])>1)e.scrollTop=sc[i]});back();requestAnimationFrame(back);setTimeout(back,120)}catch(e){}
   kdbg('realtime: updated '+[...D].map(k=>k.replace('kv2__','')).join(', ')+' ('+n+' loaders)')}
 async function rtApply(force){if(!RTC.dirty.size)return rtChip(false);
   if(!force){if(document.hidden)return; /* dikemas kini bila skrin dibuka semula */
     const pend=[...RTC.dirty].some(k=>SYNC.q[k]!==undefined);
     if(rtBusy()||pend||Date.now()-RTC.last<5000){clearTimeout(RTC.ap);RTC.ap=setTimeout(()=>rtApply(false),2500);if(Date.now()-RTC.last>60000)rtChip(true);return}}
+  {const w=15000-(Date.now()-(RTC.hotAt||0));if(!force&&w>0){clearTimeout(RTC.ap);RTC.ap=setTimeout(()=>rtApply(false),w);return}}
   rtHot()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RTC.dirty.size)rtSchedule()});
 /* pulihkan kedudukan skrol selepas kemas kini automatik */
@@ -15553,7 +15554,7 @@ window.addEventListener('load',()=>{let v=null;try{v=JSON.parse(sessionStorage.g
 (function(){const A=window.KHATAM_AUTH;if(!A||!A.logout)return;const lo=A.logout;A.logout=function(){try{if(RTC.ch&&SB.c)SB.c.removeChannel(RTC.ch)}catch(e){}RTC.ch=null;rtCacheClear();return lo.apply(this,arguments)}})();
 
 /* ===== Nombor versi sistem (ditukar setiap kali dikemas kini) — untuk semak sama ada versi terbaru dah di-upload ===== */
-window.KIMS_VER='2026.12.24-04';
+window.KIMS_VER='2026.12.24-05';
 (function(){const put=()=>{try{
   const u=document.querySelector('.kv2-user');if(u&&!document.getElementById('kimsVer')){const d=document.createElement('div');d.id='kimsVer';d.className='kims-ver';d.title='System version';d.textContent='Version '+KIMS_VER;u.parentNode.insertBefore(d,u.nextSibling)}
   const f=document.querySelector('.lg-foot');if(f&&!document.getElementById('kimsVerLg')){const d=document.createElement('div');d.id='kimsVerLg';d.className='kims-ver lg';d.textContent='Version '+KIMS_VER;f.parentNode.insertBefore(d,f.nextSibling)}
