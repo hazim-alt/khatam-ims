@@ -7316,6 +7316,16 @@ html[data-theme="light"] #kimsRtChip{background:#fffdf8;color:#8a6414}
 .kims-ver{padding:4px 18px 10px;font-size:11.5px;letter-spacing:.3px;color:#9d937e;text-align:center}
 .kims-ver.lg{padding:6px 0 0;opacity:.8}
 html[data-theme="light"] .kims-ver{color:#7a705c}
+
+.kims-ver{cursor:pointer}
+#kimsDiag{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:rgba(0,0,0,.55)}
+#kimsDiag .kd-c{width:min(440px,92vw);background:#171512;border:1px solid rgba(214,168,75,.55);border-radius:14px;padding:16px 18px;color:#f1e6c8;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+#kimsDiag .kd-c>b{font-size:16px;color:#f5d27a;margin-bottom:4px}
+#kimsDiag .kd-c>div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(214,168,75,.12);padding-bottom:6px}
+#kimsDiag span{color:#bfb49a}#kimsDiag em{font-style:normal;font-weight:700;text-align:right;word-break:break-word}
+#kimsDiag .kd-b{border:0!important;justify-content:flex-end!important;padding-top:6px}
+#kimsDiag button{border:0;border-radius:9px;padding:6px 14px;font-weight:800;background:linear-gradient(180deg,#f5d27a,#d6a84b);color:#171512;cursor:pointer}
+#kimsDiag button.gh{background:none;border:1px solid rgba(214,168,75,.5);color:#f5d27a}
 </style>
 </head>
 <body>
@@ -15497,9 +15507,14 @@ async function syncPullSmart(){const uid=SB.user&&SB.user.id,c=uid?await rtCache
   const C={v:1,full:new Date().toISOString(),since:null,rows:{}};rows.forEach(r=>{C.since=rtMax(C.since,r.updated_at);(C.rows[r.coll]=C.rows[r.coll]||{})[r.id]={d:r.data,o:r.ord}});
   if(!C.since)C.since=new Date(Date.now()-60000).toISOString();RTC.c=C;rtCacheSave();return rtBy()}
 /* ---- terima perubahan dari peranti lain ---- */
-function rtStart(){try{if(!SB.c||!SYNC.on||RTC.ch)return;RTC.ch=SB.c.channel('kims-store-live').on('postgres_changes',{event:'*',schema:'public',table:'kims_store'},p=>{rtOn(p).catch(()=>{})})
-    .subscribe(st=>{RTC.st=st;const c=document.getElementById('kimsDbChip');if(c)c.classList.toggle('live',st==='SUBSCRIBED');kdbg('realtime: '+st)})}catch(e){kdbg('realtime error: '+(e.message||e))}}
-async function rtOn(p){const ev=p.eventType||p.type,r=(ev==='DELETE'?p.old:p.new)||{},k=r.coll,id=r.id;if(!k||id==null||!syncKey(k))return;if(!RTC.c)return;
+async function rtStart(){try{if(!SB.c||!SYNC.on||RTC.ch)return;
+  try{const {data}=await SB.c.auth.getSession();const tk=data&&data.session&&data.session.access_token;if(tk&&SB.c.realtime&&SB.c.realtime.setAuth)await SB.c.realtime.setAuth(tk)}catch(e){kdbg('realtime setAuth: '+(e.message||e))}
+  try{if(!RTC.authL){RTC.authL=1;SB.c.auth.onAuthStateChange((ev,se)=>{try{if(se&&se.access_token&&SB.c.realtime&&SB.c.realtime.setAuth)SB.c.realtime.setAuth(se.access_token)}catch(e){}})}}catch(e){}
+  if(!RTC.pl)rtPollLoop();
+  RTC.ch=SB.c.channel('kims-store-live').on('postgres_changes',{event:'*',schema:'public',table:'kims_store'},p=>{rtOn(p).catch(()=>{})})
+    
+    .subscribe(st=>{RTC.st=st;if((st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')&&!RTC.re){RTC.re=setTimeout(()=>{RTC.re=0;try{SB.c.removeChannel(RTC.ch)}catch(e){}RTC.ch=null;rtStart()},15000)}const c=document.getElementById('kimsDbChip');if(c)c.classList.toggle('live',st==='SUBSCRIBED');kdbg('realtime: '+st)})}catch(e){kdbg('realtime error: '+(e.message||e))}}
+async function rtOn(p){RTC.evN=(RTC.evN||0)+1;RTC.evAt=Date.now();const ev=p.eventType||p.type,r=(ev==='DELETE'?p.old:p.new)||{},k=r.coll,id=r.id;if(!k||id==null||!syncKey(k))return;if(!RTC.c)return;
   {const M=window.RTC_MINE,x=M&&M.get(k+'\u0001'+id);if(x&&Date.now()-x[1]<60000&&(ev==='DELETE'?x[0]==='__del':(r.data===undefined||JSON.stringify(r.data)===x[0])))return; /* gema perubahan sendiri */
    if(M&&M.size>2000){const t=Date.now();M.forEach((v,kk)=>{if(t-v[1]>60000)M.delete(kk)})}}
   const m=RTC.c.rows[k]=RTC.c.rows[k]||{},snap=SYNC.snap[k]=SYNC.snap[k]||new Map();
@@ -15538,11 +15553,34 @@ window.addEventListener('load',()=>{let v=null;try{v=JSON.parse(sessionStorage.g
 (function(){const A=window.KHATAM_AUTH;if(!A||!A.logout)return;const lo=A.logout;A.logout=function(){try{if(RTC.ch&&SB.c)SB.c.removeChannel(RTC.ch)}catch(e){}RTC.ch=null;rtCacheClear();return lo.apply(this,arguments)}})();
 
 /* ===== Nombor versi sistem (ditukar setiap kali dikemas kini) — untuk semak sama ada versi terbaru dah di-upload ===== */
-window.KIMS_VER='2026.12.24-03';
+window.KIMS_VER='2026.12.24-04';
 (function(){const put=()=>{try{
   const u=document.querySelector('.kv2-user');if(u&&!document.getElementById('kimsVer')){const d=document.createElement('div');d.id='kimsVer';d.className='kims-ver';d.title='System version';d.textContent='Version '+KIMS_VER;u.parentNode.insertBefore(d,u.nextSibling)}
   const f=document.querySelector('.lg-foot');if(f&&!document.getElementById('kimsVerLg')){const d=document.createElement('div');d.id='kimsVerLg';d.className='kims-ver lg';d.textContent='Version '+KIMS_VER;f.parentNode.insertBefore(d,f.nextSibling)}
  }catch(e){}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();setTimeout(put,1500)})();
+
+/* ---- jaring keselamatan: semak perubahan berkala (jika realtime terputus / disekat rangkaian) ----
+   Hanya rekod yang berubah ditarik (biasanya kosong) — jimat kuota. 30s bila realtime tiada, 2 minit bila realtime aktif. */
+async function rtPoll(){if(!SYNC.on||!SB.c||!RTC.c||document.hidden||RTC.polling)return;RTC.polling=1;try{
+    const since=new Date(Date.parse(RTC.c.since||new Date().toISOString())-120000).toISOString();
+    const {data:ups,error:e1}=await SB.c.from('kims_store').select('coll,id,data,ord,updated_at').gt('updated_at',since).order('updated_at').range(0,999);if(e1)throw e1;
+    let dels=[];try{const {data,error}=await SB.c.from('kims_deleted').select('coll,id,deleted_at').gt('deleted_at',since).order('deleted_at').range(0,999);if(!error)dels=data||[]}catch(e){}
+    let n=0;const upAt={};(ups||[]).forEach(r=>upAt[r.coll+'\u0001'+r.id]=r.updated_at);
+    for(const d of dels){RTC.c.since=rtMax(RTC.c.since,d.deleted_at);const u=upAt[d.coll+'\u0001'+d.id];if(u&&u>d.deleted_at)continue;const m=RTC.c.rows[d.coll];if(m&&d.id in m){await rtOn({eventType:'DELETE',old:{coll:d.coll,id:d.id}});n++}}
+    for(const r of (ups||[])){const before=RTC.dirty.size;await rtOn({eventType:'UPDATE',new:r});RTC.c.since=rtMax(RTC.c.since,r.updated_at);if(RTC.dirty.size>before)n++}
+    RTC.pollAt=Date.now();RTC.pollN=(RTC.pollN||0)+1;if(n)kdbg('poll: '+n+' change(s) from other devices');rtCacheSave()}
+  catch(e){RTC.pollErr=e.message||String(e)}finally{RTC.polling=0}}
+function rtPollLoop(){clearTimeout(RTC.pl);RTC.pl=setTimeout(async()=>{await rtPoll();rtPollLoop()},RTC.st==='SUBSCRIBED'?120000:30000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SYNC.on)rtPoll()});
+window.addEventListener('online',()=>{if(SYNC.on)rtPoll()});
+/* ---- status sambungan: klik nombor versi di bawah sidebar ---- */
+function kimsDiag(){const ago=t=>t?Math.round((Date.now()-t)/1000)+'s ago':'—';
+  const L=[['Version',window.KIMS_VER||'—'],['Database',typeof SYNC!=='undefined'&&SYNC.on?'Connected ('+((SB.user&&SB.user.email)||'')+')':'Not connected (preview data)'],
+   ['Realtime',RTC.st||'—'],['Live changes received',(RTC.evN||0)+' · last '+ago(RTC.evAt)],['Background check',(RTC.pollN||0)+' · last '+ago(RTC.pollAt)+(RTC.pollErr?' · error: '+RTC.pollErr:'')],
+   ['Pending saves',typeof SYNC!=='undefined'?(Object.keys(SYNC.q).length+SYNC.busy):0],['Waiting to apply',RTC.dirty.size?[...RTC.dirty].map(k=>k.replace('kv2__','')).join(', '):'—']];
+  let b=document.getElementById('kimsDiag');if(!b){b=document.createElement('div');b.id='kimsDiag';document.body.appendChild(b)}
+  b.innerHTML=`<div class="kd-c"><b>Connection status</b>${L.map(([k,v])=>`<div><span>${k}</span><em>${esc(String(v))}</em></div>`).join('')}<div class="kd-b"><button type="button" onclick="rtPoll().then(()=>{rtApply(true);kimsDiag()})">Check now</button><button type="button" class="gh" onclick="document.getElementById('kimsDiag').remove()">Close</button></div></div>`}
+document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#kimsVer,#kimsVerLg'))kimsDiag()});
 </script>
 </body>
 </html>
