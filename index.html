@@ -7306,6 +7306,12 @@ html,body{overscroll-behavior-y:contain}
 #kimsPtr.back{transition:transform .2s,opacity .2s}#kimsPtr.spin svg{animation:kimsSpin .8s linear infinite}
 @keyframes kimsSpin{to{transform:rotate(360deg)}}
 html[data-theme="light"] #kimsUpd{background:#fffdf8;color:#2b2418}html[data-theme="light"] #kimsUpd span{color:#5a4f3c}html[data-theme="light"] #kimsUpd b{color:#8a6414}
+
+#kimsRtChip{position:fixed;right:16px;bottom:16px;z-index:99990;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:22px;border:1px solid rgba(214,168,75,.6);background:#171512;color:#f5d27a;font-weight:800;font-size:13.5px;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer}
+#kimsRtChip i{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:kimsPulse 1.6s infinite}
+@keyframes kimsPulse{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+#kimsDbChip.live i{background:#22c55e!important;box-shadow:0 0 6px #22c55e}
+html[data-theme="light"] #kimsRtChip{background:#fffdf8;color:#8a6414}
 </style>
 </head>
 <body>
@@ -15317,9 +15323,9 @@ function syncBuild(list){const meta=(list.find(r=>r.id==='__meta')||{}).data||{m
 /* dijalankan sebelum kvsReady selesai (sebelum modul memuat data) */
 window.sbPullBeforeReady=async function(){Object.keys(KVS.mem).forEach(k=>{if(syncKey(k))SYNC.local[k]=KVS.mem[k]});
   if(!(await sbHasSession()))return;try{await sbLoad();const {data}=await SB.c.auth.getSession();if(!data||!data.session)return;SB.user=data.session.user;const p=await sbProfile();if(!p||!p.active)return;SB.prof=p;SB.st='on';
-    const by=await syncPullAll();Object.keys(KVS.mem).forEach(k=>{if(syncKey(k))delete KVS.mem[k]});
+    const by=(typeof syncPullSmart==='function')?await syncPullSmart():await syncPullAll();Object.keys(KVS.mem).forEach(k=>{if(syncKey(k))delete KVS.mem[k]});
     Object.entries(by).forEach(([k,list])=>{if(!syncKey(k))return;KVS.mem[k]=syncBuild(list);const m=new Map();list.forEach(r=>{if(r.id!=='__meta')m.set(r.id,JSON.stringify(r.data))});m.set('__meta',JSON.stringify((list.find(r=>r.id==='__meta')||{}).data));SYNC.snap[k]=m});
-    SYNC.pulled=Object.keys(by).length;SYNC.on=true;
+    SYNC.pulled=Object.keys(by).length;SYNC.on=true;if(typeof rtStart==='function')setTimeout(rtStart,800);
     if(!SYNC.pulled&&p.role==='admin'&&Object.keys(SYNC.local).length)setTimeout(()=>syncOfferUpload(true),1500)}
   catch(e){SYNC.err=e.message||String(e);SYNC.on=false;kdbg('pull error: '+SYNC.err);setTimeout(()=>kv2Toast('Could not load data from the database: '+SYNC.err+(/kims_store/.test(SYNC.err)?' — run the kims_store SQL first.':'')),1500)}};
 /* muat naik data preview dalam pelayar ini → database (ujian) */
@@ -15450,6 +15456,65 @@ try{MK_IMG.ref_box='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJQAAACkCAYAAA
   document.addEventListener('touchend',()=>{if(y0==null)return;if(pull>=TH){y0=null;ind.classList.add('spin');set(TH);kimsReload('Refreshing…')}else reset()},{passive:true});
   document.addEventListener('touchcancel',()=>{if(y0!=null)reset()},{passive:true});
 })();
+
+/* =====================================================================
+   DATA REALTIME + CACHE — semua peranti sentiasa terkini
+   • Data disimpan dalam cache peranti (IndexedDB). Bila dibuka semula, hanya rekod yang BERUBAH ditarik dari database
+     (jimat kuota/bil egress). Tarikan penuh sekali sehari.
+   • Supabase Realtime: bila staf lain simpan/ubah/padam, peranti ini terima perubahan serta-merta.
+     – Halaman dashboard/papan: dikemas kini sendiri bila pengguna tidak sedang menaip/menekan (beberapa saat).
+     – Halaman kerja (borang, scan): tunjuk butang "New data — tap to refresh" supaya kerja tak terganggu.
+   ===================================================================== */
+const RTC={db:null,c:null,t:0,dirty:new Set(),last:Date.now(),ch:null,st:''};
+function rtIdb(){return RTC.db||(RTC.db=new Promise((ok,no)=>{try{const r=indexedDB.open('kims_sync',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))}
+async function rtCacheGet(uid){try{const d=await rtIdb();return await new Promise(ok=>{const q=d.transaction('c').objectStore('c').get(uid);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function rtCachePut(){try{if(!RTC.c||!SB.user)return;const d=await rtIdb();await new Promise(ok=>{const t=d.transaction('c','readwrite');t.objectStore('c').put(RTC.c,SB.user.id);t.oncomplete=ok;t.onerror=ok;t.onabort=ok})}catch(e){}}
+function rtCacheSave(){clearTimeout(RTC.t);RTC.t=setTimeout(rtCachePut,1500)}
+async function rtCacheClear(){try{const d=await rtIdb();d.transaction('c','readwrite').objectStore('c').clear()}catch(e){}RTC.c=null}
+const rtMax=(a,b)=>!a?b:!b?a:(a>b?a:b);
+const rtBy=()=>{const by={};Object.entries(RTC.c.rows).forEach(([k,m])=>{by[k]=Object.entries(m).map(([id,r])=>({coll:k,id,data:r.d,ord:r.o}))});return by};
+async function syncPullSmart(){const uid=SB.user&&SB.user.id,c=uid?await rtCacheGet(uid):null,DAY=864e5;
+  if(c&&c.v===1&&c.since&&Date.now()-Date.parse(c.full||0)<DAY){try{
+      const since=new Date(Date.parse(c.since)-120000).toISOString(),ups=[],dels=[];
+      for(let f=0;;f+=1000){const {data,error}=await SB.c.from('kims_store').select('coll,id,data,ord,updated_at').gt('updated_at',since).order('updated_at').range(f,f+999);if(error)throw error;ups.push(...data);if(data.length<1000)break}
+      for(let f=0;;f+=1000){const {data,error}=await SB.c.from('kims_deleted').select('coll,id,deleted_at').gt('deleted_at',since).order('deleted_at').range(f,f+999);if(error)throw error;dels.push(...data);if(data.length<1000)break}
+      let mx=c.since;const upAt={};ups.forEach(r=>{upAt[r.coll+'\u0001'+r.id]=r.updated_at});
+      dels.forEach(r=>{mx=rtMax(mx,r.deleted_at);const u=upAt[r.coll+'\u0001'+r.id];if(u&&u>r.deleted_at)return;const m=c.rows[r.coll];if(m){delete m[r.id];if(!Object.keys(m).length)delete c.rows[r.coll]}});
+      ups.forEach(r=>{mx=rtMax(mx,r.updated_at);(c.rows[r.coll]=c.rows[r.coll]||{})[r.id]={d:r.data,o:r.ord}});
+      c.since=mx;RTC.c=c;kdbg('sync: cache + '+ups.length+' changed, '+dels.length+' deleted');rtCacheSave();return rtBy()}
+    catch(e){kdbg('incremental pull failed ('+(e.message||e)+') → full pull')}}
+  /* tarikan penuh */
+  const rows=[];for(let f=0;;f+=1000){const {data,error}=await SB.c.from('kims_store').select('coll,id,data,ord,updated_at').order('coll').order('id').range(f,f+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
+  const C={v:1,full:new Date().toISOString(),since:null,rows:{}};rows.forEach(r=>{C.since=rtMax(C.since,r.updated_at);(C.rows[r.coll]=C.rows[r.coll]||{})[r.id]={d:r.data,o:r.ord}});
+  if(!C.since)C.since=new Date(Date.now()-60000).toISOString();RTC.c=C;rtCacheSave();return rtBy()}
+/* ---- terima perubahan dari peranti lain ---- */
+function rtStart(){try{if(!SB.c||!SYNC.on||RTC.ch)return;RTC.ch=SB.c.channel('kims-store-live').on('postgres_changes',{event:'*',schema:'public',table:'kims_store'},p=>{rtOn(p).catch(()=>{})})
+    .subscribe(st=>{RTC.st=st;const c=document.getElementById('kimsDbChip');if(c)c.classList.toggle('live',st==='SUBSCRIBED');kdbg('realtime: '+st)})}catch(e){kdbg('realtime error: '+(e.message||e))}}
+async function rtOn(p){const ev=p.eventType||p.type,r=(ev==='DELETE'?p.old:p.new)||{},k=r.coll,id=r.id;if(!k||id==null||!syncKey(k))return;if(!RTC.c)return;
+  const m=RTC.c.rows[k]=RTC.c.rows[k]||{},snap=SYNC.snap[k]=SYNC.snap[k]||new Map();
+  if(ev==='DELETE'){if(!(id in m))return;delete m[id];snap.delete(id)}
+  else{let row=r;if(row.data===undefined){const {data}=await SB.c.from('kims_store').select('coll,id,data,ord,updated_at').eq('coll',k).eq('id',id).maybeSingle();if(!data)return;row=data}
+    const j=JSON.stringify(row.data);if(snap.get(id)===j&&m[id])return; /* sama — perubahan sendiri */
+    m[id]={d:row.data,o:row.ord};snap.set(id,j);RTC.c.since=rtMax(RTC.c.since,row.updated_at||p.commit_timestamp)}
+  try{KVS.mem[k]=syncBuild(Object.entries(m).map(([i,x])=>({id:i,data:x.d,ord:x.o})))}catch(e){}
+  rtCacheSave();RTC.dirty.add(k);rtSchedule()}
+/* ---- kemas kini skrin ---- */
+['pointerdown','keydown','touchstart','wheel','input'].forEach(e=>document.addEventListener(e,()=>{RTC.last=Date.now()},{passive:true,capture:true}));
+const RT_AUTO=/dash|overview|summary|board|progress|today|monitor|tracking|calendar|arriving|report/i,RT_NOAUTO=/fleet-board|dispatch/i;
+function rtBusy(){const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!!document.querySelector('.kv2-modal.open,.modal.show,.avs-modal.open,[role="dialog"]:not([hidden])')||SYNC.busy>0||Object.keys(SYNC.q).length>0}
+function rtChip(on){let c=document.getElementById('kimsRtChip');if(!on){if(c)c.remove();return}if(c)return;c=document.createElement('button');c.type='button';c.id='kimsRtChip';c.innerHTML='<i></i>New data — tap to refresh';c.onclick=()=>rtApply(true);document.body.appendChild(c)}
+function rtSchedule(){clearTimeout(RTC.ap);RTC.ap=setTimeout(()=>rtApply(false),2500)}
+async function rtApply(force){if(!RTC.dirty.size)return rtChip(false);if(document.hidden&&!force)return;
+  const page=(typeof kv2Current!=='undefined'&&kv2Current)||location.hash.slice(1),auto=RT_AUTO.test(page)&&!RT_NOAUTO.test(page);
+  if(!force){if(!auto)return rtChip(true);if(rtBusy()||Date.now()-RTC.last<8000){clearTimeout(RTC.ap);RTC.ap=setTimeout(()=>rtApply(false),3000);return}}
+  try{const sc=[document.scrollingElement,document.querySelector('.kv2-content'),document.querySelector('.kv2-main')].map(e=>e?e.scrollTop:0);sessionStorage.setItem('kimsRtScroll',JSON.stringify({h:location.hash,sc}))}catch(e){}
+  clearTimeout(RTC.t);await rtCachePut();if(typeof kimsReload==='function')kimsReload('Updating data…');else location.reload()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RTC.dirty.size)rtSchedule()});
+/* pulihkan kedudukan skrol selepas kemas kini automatik */
+window.addEventListener('load',()=>{let v=null;try{v=JSON.parse(sessionStorage.getItem('kimsRtScroll')||'null');sessionStorage.removeItem('kimsRtScroll')}catch(e){}
+  if(v&&v.h===location.hash)setTimeout(()=>{const el=[document.scrollingElement,document.querySelector('.kv2-content'),document.querySelector('.kv2-main')];el.forEach((e,i)=>{if(e&&v.sc[i])e.scrollTop=v.sc[i]})},1800)});
+/* log keluar → padam cache peranti & putuskan realtime */
+(function(){const A=window.KHATAM_AUTH;if(!A||!A.logout)return;const lo=A.logout;A.logout=function(){try{if(RTC.ch&&SB.c)SB.c.removeChannel(RTC.ch)}catch(e){}RTC.ch=null;rtCacheClear();return lo.apply(this,arguments)}})();
 </script>
 </body>
 </html>
